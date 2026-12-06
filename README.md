@@ -1,3 +1,7 @@
+---
+title: FinSc-Space-Wiki README
+---
+
 # FinSc-Space-Wiki
 
 **Literate Idris 2 specifications and `QTT 0` proofs for [`FinSc-Space`](../FinSc-Space).**
@@ -12,7 +16,7 @@
 
 ```bash
 cd FinSc-Space-Wiki
-idris2 --build FinSc-Space-Wiki.ipkg
+idris2 --build finsc-space-wiki.ipkg
 ./build/exec/finsc-space-wiki
 ```
 
