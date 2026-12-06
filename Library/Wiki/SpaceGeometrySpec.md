@@ -173,8 +173,8 @@ checkSpaceGeometrySuite =
                   , idK <+> sK ]
       classOk = classes == [ EllipticSpatialRotation, HyperbolicLorentzBoost, ParabolicNullRotation
                            , InvolutionHalfTurn, SingularNullRotor ]
-      lcNull = selfCaretRecBox (lightConeBoxHMSet 3 3)
-      lcInt  = selfCaretRecBox (lightConeBoxHMSet 5 3)
+      lcNull = selfCaretRecBox (lightConeRecBox 3 3)
+      lcInt  = selfCaretRecBox (lightConeRecBox 5 3)
       (nullPart, intPart) = partitionNullInteriorRecBox lcNull
       algOk  = (composeNested nilK nilK == BoxLeaf) &&
                (nullPart /= emptyRecBox) && (intPart /= emptyRecBox) &&
