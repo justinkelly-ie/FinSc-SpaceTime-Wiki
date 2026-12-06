@@ -1,6 +1,6 @@
 # Frame-Blind Local Dynamics & Zero-Tag Hereditary Coding in `FinSc-Space`
 
-`FinScSpace.Dynamics` implements local, frame-blind evolution across arbitrary discrete coordinate bases `AxisBasis k` (`Space n` in `ClosedBox (AxisBasis k) (EvolutionState k)` and emergent-dimension `PureMultiset` in `HereditaryUniverse`). By strict architectural rule, `Dynamics` imports only `FinSc-Box` and `FinScSpace.Geometry.Affine`—never `FinScSpace.Geometry.Projective`—so local physics evolves purely via translation-covariant site/edge nested `Box` differences without baking in global angles or external frames.
+`FinScSpace.Dynamics` implements local, frame-blind evolution across arbitrary discrete coordinate bases `AxisBasis k` (`Space n` in `ClosedBox (AxisBasis k) (EvolutionState k)` and emergent-dimension `(RecBox BoxInt)` in `HereditaryUniverse`). By strict architectural rule, `Dynamics` imports only `FinSc-Box` and `FinScSpace.Geometry.Affine`—never `FinScSpace.Geometry.Projective`—so local physics evolves purely via translation-covariant site/edge nested `Box` differences without baking in global angles or external frames.
 
 ```idris
 module Wiki.SpaceDynamicsSpec
@@ -28,12 +28,12 @@ Both linear evolution (`ModeLinear`) and factored throttled evolution (`ModeFact
 
 ## 2. Zero-Tag Five-Shape Hereditary Root Codec
 
-In `HereditaryUniverse`, an entire `EvolutionState PureMultiset` is folded directly into a single zero-sum `Configuration` root (`PureMultiset`, `sumHMSet root == 0`) with **zero synthetic integer tags**. Five mutually disjoint structural shapes coexist in one balanced hereditary multiset:
+In `HereditaryUniverse`, an entire `EvolutionState (RecBox BoxInt)` is folded directly into a single zero-sum `Configuration` root (`(RecBox BoxInt)`, `totalMassRecBox root == 0`) with **zero synthetic integer tags**. Five mutually disjoint structural shapes coexist in one balanced hereditary multiset:
 1. **Active Vertex**: positive scalar axis atoms `{ [] : i }` (`isSiteKey`)
-2. **Active Directed Edge**: `{ wrapBox posA : +1, wrapBox posB : -1 }` (`mkEdgeKey`)
-3. **Causal Load Dipole**: `wrapBox (wrapBox loadM)` (`mkSignedWrapKey 1`) paired with `mkSignedWrapKey 1 (-loadM)`
-4. **Throttle Balance Dipole**: `wrapBox { thrM : -1 }` (`mkSignedWrapKey (-1)`) paired with `mkSignedWrapKey (-1) (-thrM)`
-5. **Localized Sub-Config**: `{ wrapBox pos : +1, { payload : -2 } : +2 }` (`mkLocalizedKey`)
+2. **Active Directed Edge**: `{ wrapRecBox posA : +1, wrapRecBox posB : -1 }` (`mkEdgeKey`)
+3. **Causal Load Dipole**: `wrapRecBox (wrapRecBox loadM)` (`mkSignedWrapKey 1`) paired with `mkSignedWrapKey 1 (-loadM)`
+4. **Throttle Balance Dipole**: `wrapRecBox { thrM : -1 }` (`mkSignedWrapKey (-1)`) paired with `mkSignedWrapKey (-1) (-thrM)`
+5. **Localized Sub-Config**: `{ wrapRecBox pos : +1, { payload : -2 } : +2 }` (`mkLocalizedKey`)
 
 Both Model A (`ClosedBox (AxisBasis k) (EvolutionState k)`) and Model B (`ClosedBox () Configuration`) share one linear `QTT 1` `ClosedBox` `App1` handle whose only inspection path is `observeClosedPure` / `observeClosedLens` returning `PureObservation u out` (`0 same : uOut = uIn`).
 

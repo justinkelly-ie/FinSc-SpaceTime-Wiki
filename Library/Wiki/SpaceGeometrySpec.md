@@ -48,7 +48,7 @@ Because `prfSpreadAndCrossLawUniversal` proves $4 \det(\text{Gram}_i) = A(Q_1, Q
    $$c_{\text{Red}} = \frac{1}{1 - \beta^2} = \gamma^2, \qquad s_{\text{Red}} = -\frac{\beta^2}{1 - \beta^2} = -\gamma^2\beta^2.$$
    For the canonical $(3, 4, 5)$ boost ($\beta = 3/5$), `crossBetween redMetric` yields `25 : 16` ($\gamma^2 = (5/4)^2$) and `spreadBetween redMetric` yields `-9 : 16`, with $25/16 + (-9/16) = 1$ and no square roots anywhere.
 2. **Minkowski Twin Paradox (`A_Red < 0`):** Consider an outbound-and-return worldline triangle `(0, 0) -> (5, 3) -> (10, 0)` under `redMetric`. Both legs have quadrance $Q_1 = Q_2 = 5^2 - 3^2 = 16$ ($\tau_{\text{out}} + \tau_{\text{back}} = 8$), while the inertial stay-at-home leg has $Q_3 = 10^2 = 100$ ($\tau_{\text{stay}} = 10 > 8$). Because the triangle is non-collinear in Minkowski signature, `triangleQuadrea redMetric` flips sign to `-3600 < 0`—expressing the reversed twin proper-time inequality purely polynomially—while the Red Spread Law still holds on all three vertices.
-3. **Einstein Velocity Addition = Red Triple Spread Law:** Collinear velocities satisfy `prfTripleSpreadBlueAndRedUniversal`: composing $\beta_1 = 3/5$ and $\beta_2 = 3/5$ gives $\beta_{12} = (3/5 + 3/5)/(1 + 9/25) = 15/17$, whose Red spread $-225/64$ closes `isTripleSpreadClosed` (`(-9/16, -9/16, -225/64)`) to `0` without $\tanh$ or rapidity logarithms. Meanwhile non-collinear `frameActionBox redMetric` boosts exhibit non-commutativity, `classifyPlaneOn` classifies arbitrary 2-key `Ord k` planar operators (e.g., `PureMultiset` / `BoxNat`-style keys), `prfGeneralZ2AndCaretLaw` proves general $\mathbb{Z}_2$ bipartite grading via `filterNestedBox` (and its 2-key collapse to `partitionDiagOffNested`), `scaleChildrenHMSet (-1)` swaps exponent signs, and `caretNestedHMSet` separates light-cone null vs. interior sectors. (The concrete `2 x 2` spinor/Dihedron and `D (x) D` quaternion realizations live in Layer 4 `FinScPhysics.GaugeSpin`, explained alongside the general case in `FinSc-Physics-Wiki` [`DihedronGeneralAlgebraSpec.md`](../../../FinSc-Physics-Wiki/Library/Wiki/DihedronGeneralAlgebraSpec.md).)
+3. **Einstein Velocity Addition = Red Triple Spread Law:** Collinear velocities satisfy `prfTripleSpreadBlueAndRedUniversal`: composing $\beta_1 = 3/5$ and $\beta_2 = 3/5$ gives $\beta_{12} = (3/5 + 3/5)/(1 + 9/25) = 15/17$, whose Red spread $-225/64$ closes `isTripleSpreadClosed` (`(-9/16, -9/16, -225/64)`) to `0` without $\tanh$ or rapidity logarithms. Meanwhile non-collinear `frameActionBox redMetric` boosts exhibit non-commutativity, `classifyPlaneOn` classifies arbitrary 2-key `Ord k` planar operators (e.g., `(RecBox BoxInt)` / `BoxNat`-style keys), `prfGeneralZ2AndCaretLaw` proves general $\mathbb{Z}_2$ bipartite grading via `filterNestedBox` (and its 2-key collapse to `partitionDiagOffNested`), `scaleChildrenRecBox (-1)` swaps exponent signs, and `caretNestedRecBox` separates light-cone null vs. interior sectors. (The concrete `2 x 2` spinor/Dihedron and `D (x) D` quaternion realizations live in Layer 4 `FinScPhysics.GaugeSpin`, explained alongside the general case in `FinSc-Physics-Wiki` [`DihedronGeneralAlgebraSpec.md`](../../../FinSc-Physics-Wiki/Library/Wiki/DihedronGeneralAlgebraSpec.md).)
 
 ```idris
 public export
@@ -114,7 +114,7 @@ prfReggeVertexCurvatureRegimes = Refl
 
 ## 4. Chromogeometry, Metric Frames, Wigner–Thomas Precession & $\mathbb{D}\otimes\mathbb{D}$ Quaternions
 
-The compiled suite below verifies all static Layer 2 Chromogeometry, Blue/Red `frameActionBox` composition laws, 5-way `CausalLorentzType` classification on coordinate-free `PureMultiset` keys (`classifyPlaneOn`), general $\mathbb{Z}_2$ bipartite `filterNestedBox` grading + `partitionDiagOffNested` 2-key collapse, and `HereditaryMSet` Caret algebra (while `2 x 2` Dihedron spinors & Dirac Clifford realizations are verified in Layer 4 `FinSc-Physics-Wiki`):
+The compiled suite below verifies all static Layer 2 Chromogeometry, Blue/Red `frameActionBox` composition laws, 5-way `CausalLorentzType` classification on coordinate-free `(RecBox BoxInt)` keys (`classifyPlaneOn`), general $\mathbb{Z}_2$ bipartite `filterNestedBox` grading + `partitionDiagOffNested` 2-key collapse, and `RecBox` Caret algebra (while `2 x 2` Dihedron spinors & Dirac Clifford realizations are verified in Layer 4 `FinSc-Physics-Wiki`):
 
 ```idris
 public export
@@ -159,8 +159,8 @@ checkSpaceGeometrySuite =
               (spreadBetween redMetric (fromSeqBox [1, 0, 0]) wB == MkProportion (-9) 16) &&
               (metricQuadrance redMetric wB == nB * nB) && (composeNested mR2 mR1 == mR12) &&
               (composeNested mR2 mR1 /= composeNested mR1 mR2)
-      k0    = the PureMultiset emptyHMSet
-      k1    = wrapBox k0
+      k0    = the (RecBox BoxInt) emptyRecBox
+      k1    = wrapRecBox k0
       sK    = setMirroredEdge id k0 k1 (MkBoxInt 1) BoxLeaf
       jK    = setMirroredEdge negWeight k0 k1 (MkBoxInt (-1)) BoxLeaf
       nilK  = subM sK jK
@@ -173,13 +173,13 @@ checkSpaceGeometrySuite =
                   , idK <+> sK ]
       classOk = classes == [ EllipticSpatialRotation, HyperbolicLorentzBoost, ParabolicNullRotation
                            , InvolutionHalfTurn, SingularNullRotor ]
-      lcNull = selfCaretHMSet (lightConeBoxHMSet 3 3)
-      lcInt  = selfCaretHMSet (lightConeBoxHMSet 5 3)
-      (nullPart, intPart) = partitionNullInteriorHMSet lcNull
+      lcNull = selfCaretRecBox (lightConeBoxHMSet 3 3)
+      lcInt  = selfCaretRecBox (lightConeBoxHMSet 5 3)
+      (nullPart, intPart) = partitionNullInteriorRecBox lcNull
       algOk  = (composeNested nilK nilK == BoxLeaf) &&
-               (nullPart /= emptyHMSet) && (intPart /= emptyHMSet) &&
-               (fst (partitionNullInteriorHMSet lcInt) == emptyHMSet) &&
-               (scaleExponentsHMSet 2 (spreadZHMSet 2) == caretHMSet (spreadZHMSet 2) (wrapBox (scalarKeyHMSet 2))) &&
+               (nullPart /= emptyRecBox) && (intPart /= emptyRecBox) &&
+               (fst (partitionNullInteriorRecBox lcInt) == emptyRecBox) &&
+               (scaleExponentsRecBox 2 (spreadZ 2) == caretRecBox (spreadZ 2) (wrapRecBox (scalarKeyRecBox 2))) &&
                checkGeneralZ2AndCaretLaw
   in chromoOk && blueOk && redOk && classOk && algOk
 ```
