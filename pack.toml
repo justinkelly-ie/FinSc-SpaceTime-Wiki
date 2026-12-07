@@ -1,14 +1,14 @@
 [package]
-name = "finsc-space-wiki"
+name = "finsc-spacetime-wiki"
 version = "0.1.0"
-ipkg = "finsc-space-wiki.ipkg"
+ipkg = "finsc-spacetime-wiki.ipkg"
 
 [custom.all.finsc-box]
 type = "local"
 path = "../FinSc-Box"
 ipkg = "finsc-box.ipkg"
 
-[custom.all.finsc-space]
+[custom.all.finsc-spacetime]
 type = "local"
-path = "../FinSc-Space"
-ipkg = "finsc-space.ipkg"
+path = "../FinSc-SpaceTime"
+ipkg = "finsc-spacetime.ipkg"

@@ -1,12 +1,12 @@
-package finsc-space-wiki
+package finsc-spacetime-wiki
 version = 0.1.0
 authors = "Justin Kelly"
-brief   = "FinSc-Space-Wiki: Sterling Definitions & Literate Rational Geometry / Relativity Proofs for FinSc-Space"
+brief   = "FinSc-SpaceTime-Wiki: Sterling Definitions, TimeStreams & Literate Rational Geometry / Relativity Proofs for FinSc-SpaceTime"
 
 depends = base >= 0.8.0
         , linear
         , finsc-box
-        , finsc-space
+        , finsc-spacetime
 
 modules = Wiki.SpaceSterlingSpec
         , Wiki.SpaceGeometrySpec
@@ -14,5 +14,5 @@ modules = Wiki.SpaceSterlingSpec
         , Wiki.Main
 
 main       = Wiki.Main
-executable = "finsc-space-wiki"
+executable = "finsc-spacetime-wiki"
 sourcedir  = "Library"

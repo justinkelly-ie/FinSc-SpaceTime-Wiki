@@ -1,14 +1,14 @@
-# Frame-Blind Local Dynamics & Zero-Tag Hereditary Coding in `FinSc-Space`
+# Frame-Blind Local Dynamics & Zero-Tag Hereditary Coding in `FinSc-SpaceTime`
 
-`FinScSpace.Dynamics` implements local, frame-blind evolution across arbitrary discrete coordinate bases `AxisBasis k` (`Space n` in `ClosedBox (AxisBasis k) (EvolutionState k)` and emergent-dimension `(RecBox BoxInt)` in `HereditaryUniverse`). By strict architectural rule, `Dynamics` imports only `FinSc-Box` and `FinScSpace.Geometry.Affine`—never `FinScSpace.Geometry.Projective`—so local physics evolves purely via translation-covariant site/edge nested `Box` differences without baking in global angles or external frames.
+`FinSc-SpaceTime.Dynamics` implements local, frame-blind evolution across arbitrary discrete coordinate bases `AxisBasis k` (`Space n` in `ClosedBox (AxisBasis k) (EvolutionState k)` and emergent-dimension `(RecBox BoxInt)` in `HereditaryUniverse`). By strict architectural rule, `Dynamics` imports only `FinSc-Box`, `FinScSpaceTime.TimeStream`, and `FinScSpaceTime.Geometry.Affine`—never `Geometry.Projective` or `Geometry.SpreadPoly`—so local physics evolves purely via translation-covariant site/edge nested `Box` differences without baking in global angles or external frames.
 
 ```idris
 module Wiki.SpaceDynamicsSpec
 
 import FinScBox
-import FinScSpace
-import FinScSpace.Dynamics.Evolution
-import FinScSpace.Dynamics.HereditaryUniverse
+import FinScSpaceTime
+import FinScSpaceTime.Dynamics.Evolution
+import FinScSpaceTime.Dynamics.HereditaryUniverse
 
 %default total
 ```
@@ -61,11 +61,26 @@ checkSpaceDynamicsSuite =
 
 public export
 0 prfSpaceDynamicsIdentities :
-  ( FinScSpace.Dynamics.Evolution.prfBoundDipoleZeroNet = Refl
-  , FinScSpace.Dynamics.Evolution.prfQuadranceBoxTotalMass = Refl
-  , FinScSpace.Dynamics.Evolution.prfBondFluxCausesDipoleSplit = Refl
-  , FinScSpace.Dynamics.HereditaryUniverse.prfFiveShapesDisjoint = Refl
-  , FinScSpace.Dynamics.HereditaryUniverse.prfTagFreeActiveVertexZeroSum = Refl
+  ( FinScSpaceTime.Dynamics.Evolution.prfBoundDipoleZeroNet = Refl
+  , FinScSpaceTime.Dynamics.Evolution.prfQuadranceBoxTotalMass = Refl
+  , FinScSpaceTime.Dynamics.Evolution.prfBondFluxCausesDipoleSplit = Refl
+  , FinScSpaceTime.Dynamics.HereditaryUniverse.prfFiveShapesDisjoint = Refl
+  , FinScSpaceTime.Dynamics.HereditaryUniverse.prfTagFreeActiveVertexZeroSum = Refl
   )
 prfSpaceDynamicsIdentities = (Refl, Refl, Refl, Refl, Refl)
+
+public export
+runPaceCycle : Nat -> BoxInt -> BoxInt -> BoxInt -> (Nat, Nat, BoxInt)
+runPaceCycle = paceStreamSteps
+
+public export
+0 prfPaceStreamLaws :
+  (paceStreamStep 7 0 (MkBoxInt 0) == (StreamYield (), MkBoxInt 0) &&
+   paceStreamStep 0 99 (MkBoxInt 5) == (StreamYield (), MkBoxInt 0) &&
+   fst (paceStreamStep 2 3 (MkBoxInt 0)) == StreamSkip &&
+   runPaceCycle 5 2 3 (MkBoxInt 0) == (2, 3, MkBoxInt 0) &&
+   runPaceCycle 5 3 2 (MkBoxInt 0) == (3, 2, MkBoxInt 0) &&
+   runPaceCycle 8 7 1 (MkBoxInt 0) == (7, 1, MkBoxInt 0) &&
+   paceStreamStep 4 0 (MkBoxInt (-9)) == (StreamYield (), MkBoxInt 0)) = True
+prfPaceStreamLaws = Refl
 ```

@@ -1,25 +1,12 @@
-module FinScSpace.Dynamics.Evolution
-
-  
+module FinScSpaceTime.Dynamics.Evolution
 
 import FinScBox.BoxInt [BoxInt](../../../FinSc-Box-Wiki/Library/Wiki/BoxInt.md)
-
 import FinScBox.Interfaces [Interfaces](../../../FinSc-Box-Wiki/Library/Wiki/Interfaces.md)
-
 import FinScBox.Box [Box](../../../FinSc-Box-Wiki/Library/Wiki/Box.md)
-
-import FinScBox.RecBox
-import FinScBox.TimeStream
-import FinScBox.SpreadPoly [RecBox](../../../FinSc-Box-Wiki/Library/Wiki/RecBox.md)
-
+import FinScBox.RecBox [RecBox](../../../FinSc-Box-Wiki/Library/Wiki/RecBox.md)
 import FinScBox.Views [Views](../../../FinSc-Box-Wiki/Library/Wiki/Views.md)
-
 import FinScBox.QuadraticExchange [QuadraticExchange](../../../FinSc-Box-Wiki/Library/Wiki/QuadraticExchange.md)
-
-import FinScBox.BlackRedZoom [BlackRedZoom](../../../FinSc-Box-Wiki/Library/Wiki/BlackRedZoom.md)
-
-import public FinScSpace.Geometry.Affine 
-
-  
+import FinScSpaceTime.TimeStream [TimeStream](TimeStream.md)
+import public FinScSpaceTime.Geometry.Affine [Affine](Affine.md)
 
 %default total

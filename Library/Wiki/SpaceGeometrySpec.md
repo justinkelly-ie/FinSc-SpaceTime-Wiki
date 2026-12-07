@@ -1,12 +1,12 @@
-# Rational Geometry, Special Relativity & Regge Curvature in `FinSc-Space`
+# Rational Geometry, Special Relativity, `SpreadPoly` & Regge Curvature in `FinSc-SpaceTime`
 
-`FinSc-Space` builds affine and projective geometry over `FinSc-Box` with zero floating-point approximations, zero transcendental $\sin/\cos/\arccos$ functions, and zero square roots. Instead, `Box BoxInt (Space n)` serves directly as the exact free Laurent polynomial ring $\mathbb{Z}[x_0^{\pm 1}, \dots, x_{n-1}^{\pm 1}]$, so fundamental trigonometric and relativistic laws become finite **compile-time (`QTT 0`) `Refl` normal-form checks** over arbitrary coordinates.
+`FinSc-SpaceTime` builds affine and projective geometry over `FinSc-Box` with zero floating-point approximations, zero transcendental $\sin/\cos/\arccos$ functions, and zero square roots. Instead, `Box BoxInt (Space n)` serves directly as the exact free Laurent polynomial ring $\mathbb{Z}[x_0^{\pm 1}, \dots, x_{n-1}^{\pm 1}]$, so fundamental trigonometric and relativistic laws become finite **compile-time (`QTT 0`) `Refl` normal-form checks** over arbitrary coordinates.
 
 ```idris
 module Wiki.SpaceGeometrySpec
 
 import FinScBox
-import FinScSpace
+import FinScSpaceTime
 
 %default total
 ```
@@ -19,7 +19,7 @@ Given three quadrances $(Q_1, Q_2, Q_3)$ between three vertices, **Archimedes' q
 
 $$A(Q_1, Q_2, Q_3) = (Q_1 + Q_2 + Q_3)^2 - 2(Q_1^2 + Q_2^2 + Q_3^2) = 4 Q_1 Q_2 - (Q_1 + Q_2 - Q_3)^2.$$
 
-In Euclidean geometry, $A = 16 \cdot \text{Area}^2$. Its zero locus $A = 0$ is Wildberger's **Triple Quad Formula**, characterizing collinear triples without square roots. Rather than checking a finite list of numerical triples, `FinScSpace.Geometry.Affine` evaluates polynomials on the free generators `polyVar i` of `Box BoxInt (Space n)`—certifying three universal identities at compile time:
+In Euclidean geometry, $A = 16 \cdot \text{Area}^2$. Its zero locus $A = 0$ is Wildberger's **Triple Quad Formula**, characterizing collinear triples without square roots. Rather than checking a finite list of numerical triples, `FinScSpaceTime.Geometry.Affine` evaluates polynomials on the free generators `polyVar i` of `Box BoxInt (Space n)`—certifying three universal identities at compile time:
 - `prfArchimedesSymmetryUniversal`: equality of symmetric and polarized Archimedes forms in $\mathbb{Z}[q_1, q_2, q_3]$,
 - `prfTripleQuadUniversal`: $A(d_1^2, d_2^2, (d_1 + d_2)^2) = 0$ universally in $\mathbb{Z}[d_1, d_2]$,
 - `prfThreeFoldQuadreaUniversal`: Wildberger's Chromogeometry **Three-Fold Quadrea Theorem** ($A_{\text{Blue}} = -A_{\text{Red}} = -A_{\text{Green}}$) universally in $\mathbb{Z}[x_1, y_1, x_2, y_2]$.
@@ -27,10 +27,10 @@ In Euclidean geometry, $A = 16 \cdot \text{Area}^2$. Its zero locus $A = 0$ is W
 ```idris
 public export
 0 prfUniversalAffineAndBoostTheoremsHold :
-  (FinScSpace.Geometry.Affine.prfArchimedesSymmetryUniversal = Refl,
-   FinScSpace.Geometry.Affine.prfTripleQuadUniversal = Refl,
-   FinScSpace.Geometry.Affine.prfThreeFoldQuadreaUniversal = Refl,
-   FinScSpace.Geometry.Projective.prfRedBoostFromPythTriple = Refl)
+  (FinScSpaceTime.Geometry.Affine.prfArchimedesSymmetryUniversal = Refl,
+   FinScSpaceTime.Geometry.Affine.prfTripleQuadUniversal = Refl,
+   FinScSpaceTime.Geometry.Affine.prfThreeFoldQuadreaUniversal = Refl,
+   FinScSpaceTime.Geometry.Projective.prfRedBoostFromPythTriple = Refl)
 prfUniversalAffineAndBoostTheoremsHold = (Refl, Refl, Refl, Refl)
 ```
 
@@ -81,11 +81,11 @@ prfSpecialRelativityViaRationalTrig = Refl
 ## 3. Intrinsic Rational Regge Curvature (General Relativity) & Blind Dynamics
 
 In simplicial General Relativity (Regge calculus), curvature is intrinsic to edge quadrances rather than a global flat coordinate chart:
-- `spreadFromQuadrances` extracts triangle spreads directly from local tick/optical quadrances `(Q1, Q2, Q3)` induced by causal `loadBox` interaction load and `StreamSkip` time dilation in `FinScSpace.Dynamics`.
+- `spreadFromQuadrances` extracts triangle spreads directly from local tick/optical quadrances `(Q1, Q2, Q3)` induced by causal `loadBox` interaction load and `StreamSkip` time dilation in `FinScSpaceTime.Dynamics`.
 - **Why Triple-Spread closure alone is insufficient for vertex curvature:** Both a curved regular tetrahedron corner (three equilateral triangles of $Q = 1$, $3 \times 60^\circ = 180^\circ$) and a flat Euclidean plane (three isosceles $1\text{-}1\text{-}3$ triangles, $3 \times 120^\circ = 360^\circ$) have apex spread `3 : 4` and satisfy `isTripleSpreadClosed (3:4) (3:4) (3:4) == True`!
 - Forming the $3\times 3$ intrinsic scaled vertex Gram matrix `gramFromEdgeQuadrances` and evaluating its exact determinant `det` separates the curvature regimes polynomially (`+4 > 0` for a positively curved tetrahedron tip, `0` for flat Euclidean space, `-32 < 0` for a negatively curved hyperbolic saddle) with zero $\arccos$ or square roots.
 
-At the architectural boundary, `FinScSpace.Dynamics` imports only `Geometry.Affine` (never `Geometry.Projective`), ensuring blind local evolution depends strictly on translation-covariant site/edge nested `Box` differences while `FinSc-Lens` applies `Geometry.Projective` frames and spread readouts externally.
+At the architectural boundary, `FinScSpaceTime.Dynamics` imports only `Geometry.Affine` (never `Geometry.Projective` or `Geometry.SpreadPoly`), ensuring blind local evolution depends strictly on translation-covariant site/edge nested `Box` differences while `FinSc-Lens` applies `Geometry.Projective` frames and spread readouts externally.
 
 ```idris
 public export
@@ -182,4 +182,18 @@ checkSpaceGeometrySuite =
                (scaleExponentsRecBox 2 (spreadZ 2) == caretRecBox (spreadZ 2) (wrapRecBox (scalarKeyRecBox 2))) &&
                checkGeneralZ2AndCaretLaw
   in chromoOk && blueOk && redOk && classOk && algOk
+
+public export
+0 prfGohSpreadPolyAlgebra :
+  (let z2   = FinScSpaceTime.Geometry.SpreadPoly.spreadZ 2
+       z4   = FinScSpaceTime.Geometry.SpreadPoly.spreadZ 4
+       psi4 = FinScBox.PolyNumber.divExactPoly z4 z2
+       px   = FinScBox.PolyNumber.polyX
+       px2  = FinScBox.RecBox.wrapRecBox (FinScBox.RecBox.scalarKeyRecBox 2)
+   in (psi4 == (px - 2) * (px - 2)) &&
+      (FinScSpaceTime.Geometry.SpreadPoly.gohPsiFactor 2 == 4 - px) &&
+      (z2 * psi4 == z4) &&
+      (FinScBox.PolyNumber.evalPolyAt z2 z2 == z4) &&
+      (FinScBox.RecBox.caretRecBox z2 px2 == 4 * px2 - px2 * px2)) = True
+prfGohSpreadPolyAlgebra = Refl
 ```

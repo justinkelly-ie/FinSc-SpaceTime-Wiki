@@ -1,25 +1,34 @@
-# Sterling Definitions in `FinSc-Space`
+# Sterling Definitions in `FinSc-SpaceTime`
 
-`FinSc-Space` is the **Layer 2** observer-free geometry and blind evolution library built directly over `FinSc-Box`. Its modules divide cleanly into three roles:
-- `FinScSpace.Geometry.Affine` — emergent spatial atoms (`axisAtom`), coordinate bases (`AxisBasis`), dimension-polymorphic nested `Box` metric pairings (`blueMetric`, `redMetric`, `greenMetric`), Archimedes' quadrea (`archimedesQuadrea`), intrinsic $3\times 3$ vertex Gram determinants (`FinScBox.Box.det`), and universal polynomial-ring `QTT 0` theorems over `Box BoxInt (Space n)`.
-- `FinScSpace.Geometry.Projective` — division-free projective `Proportion`s, metric-polymorphic spreads and crosses (`spreadBetween`, `crossBetween`, `spreadFromQuadrances`), universal `QTT 0` proofs of the Spread Law, Cross Law, and Blue+Red Triple Spread Laws, unified metric-parameterized `frameActionBox` frames unifying $SO(3;\mathbb{Q})$ and $SO(1,2;\mathbb{Q})$, `CausalLorentzType` / `classifyPlaneOn`, general $\mathbb{Z}_2$ bipartite `filterNestedBox` + `partitionDiagOffNested` collapse, and `RecBox` Caret laws.
-- `FinScSpace.Dynamics.{Evolution, ClosedUniverse, HereditaryUniverse}` — frame-blind local quadratic exchange (`EvolutionState k`, `ClosedBox ctx s`). Crucially, `Dynamics` may import `Geometry.Affine` (so space remains translation-covariant without baking in global angles or preferred frames) and **never** imports `Geometry.Projective`.
+`FinSc-SpaceTime` is the **Layer 2** TimeStream, observer-free geometry, and blind evolution library built directly over `FinSc-Box`. Its modules divide cleanly into four roles:
+- `FinScSpaceTime.TimeStream` — intrinsic `GohBound`/`AnyGohBound`/`selfBoundOfRecBox`, `Time` horizons, `TimeStream`, Bresenham `paceStreamStep`, `SolidifiedStream`, `freezeStateStreamWith`/`freezeTimeStreamWith`, and `zoomTime`/`zoomSpace`.
+- `FinScSpaceTime.Geometry.Affine` — emergent spatial atoms (`axisAtom`), coordinate bases (`AxisBasis`), dimension-polymorphic nested `Box` metric pairings (`blueMetric`, `redMetric`, `greenMetric`), Archimedes' quadrea (`archimedesQuadrea`), intrinsic $3\times 3$ vertex Gram determinants (`FinScBox.Box.det`), and universal polynomial-ring `QTT 0` theorems over `Box BoxInt (Space n)`.
+- `FinScSpaceTime.Geometry.Projective` — division-free projective `Proportion`s, metric-polymorphic spreads and crosses (`spreadBetween`, `crossBetween`, `spreadFromQuadrances`), universal `QTT 0` proofs of the Spread Law, Cross Law, and Blue+Red Triple Spread Laws, unified metric-parameterized `frameActionBox` frames unifying $SO(3;\mathbb{Q})$ and $SO(1,2;\mathbb{Q})$, `CausalLorentzType` / `classifyPlaneOn`, general $\mathbb{Z}_2$ bipartite `filterNestedBox` + `partitionDiagOffNested` collapse, and `RecBox` Caret laws.
+- `FinScSpaceTime.Geometry.SpreadPoly` — Rational Trigonometry `PolyNumber` instances (`spreadZ`, `gohDivisorBox`, `gohPsiFactor`, `gohDivisorFactors`, `streamGohDivisorFactors`).
+- `FinScSpaceTime.Dynamics.{Evolution, ClosedUniverse, HereditaryUniverse}` — frame-blind local quadratic exchange (`EvolutionState k`, `ClosedBox ctx s`). Crucially, `Dynamics` may import `TimeStream` and `Geometry.Affine` and **never** imports `Geometry.Projective` or `Geometry.SpreadPoly`.
 
 ```idris
 module Wiki.SpaceSterlingSpec
 
 import FinScBox
-import FinScSpace
+import FinScSpaceTime
 
 %default total
 ```
 
-## Sterling Definition Audit Table (`FinSc-Space`)
+## Sterling Definition Audit Table (`FinSc-SpaceTime`)
 
-Following *Rebuilding Pure Mathematics*, each named `data` or `record` type in `FinSc-Space` is classified below against its explicit **Recognition** and **Equality** procedures:
+Following *Rebuilding Pure Mathematics*, each named `data` or `record` type in `FinSc-SpaceTime` is classified below against its explicit **Recognition** and **Equality** procedures:
 
 | Type | Module & Definition | Sterling? | Recognition, Equality & Rationale |
 | :--- | :--- | :--- | :--- |
+| `GohBound cap` | `TimeStream` — `record GohBound (boundSteps : Nat)` | **Yes** | Finite `Nat` yield bound; `Eq (GohBound cap)`. |
+| `AnyGohBound` | `TimeStream` — `MkAnyGohBound (cap : Nat) (bound : GohBound cap)` | **Yes** | Dependent pair of finite `Nat` values; `Eq AnyGohBound`. |
+| `Time` | `TimeStream` — 6-way horizon classifier | **Yes** | **Recognition:** `isValidTime` (`low <= high` on `StaticTime low high`). **Equality:** `Eq Time`. |
+| `StreamStep a` | `TimeStream` — `StreamDone \| StreamSkip \| StreamYield a` | **Yes** | Sterling whenever `a` has `Eq` (`Eq a => Eq (StreamStep a)`). |
+| `StreamFreezeReason` | `TimeStream` — 3-way freeze outcome | **Yes** | Finite 3-constructor enumeration; `Eq StreamFreezeReason`. |
+| `SolidifiedStream t cap a` | `TimeStream` — 7-field static freeze relic | **Yes** | Sterling whenever `a` has `Eq`: all 7 fields checked in `Eq` (`remainingYield` & `remainingSteps` included). |
+| `TimeStream t a` | `TimeStream` — `(startTick : Nat, stepAt : Nat -> StreamStep a)` | **No (Procedure)** | Wraps an unbounded generating procedure `Nat -> StreamStep a`; extensional equality over all `Nat` is not finitely decidable until frozen into a `SolidifiedStream`. |
 | `Proportion` | `Geometry.Projective` — `record Proportion (propNum, propDen : BoxInt)` | **Yes** | **Recognition:** `isValidProportion` excludes `[0 : 0]` (`isAffineRatio` additionally excludes `den == 0`). **Equality:** cross-multiplication `p1.propNum * p2.propDen == p2.propNum * p1.propDen` restricted to valid proportions, preserving transitivity. |
 | `CausalLorentzType` | `Geometry.Projective` — 5-way causal regime enum (`classifyPlaneOn`) | **Yes** | Finite 5-constructor inductive type classifying any 2-key planar operator via `tr^2` vs. `4 * det`; structural `Eq CausalLorentzType`. |
 | `StepMode` | `Dynamics.Evolution` — `ModeLinear \| ModeFactor Nat Nat` | **Yes** | Finite tagged sum over `Nat`; structural `Eq StepMode`. |
@@ -39,6 +48,10 @@ public export
        pTwo4 = MkProportion 2 4
        st    = seedBoundDipole (spaceBasis {n = 2}) [0, 0] [0, 1] 10
        stM   = mkEvolutionState (polarityBox st) BoxLeaf BoxLeaf
+       s1    = MkSolidifiedStream {frozenTime = StaticTime 0 1, cap = 1}
+                 (MkBoxInt 1) NaturalCompletion 1 0 1 (MkGohBound 1) 4
+       s2    = MkSolidifiedStream {frozenTime = StaticTime 0 1, cap = 1}
+                 (MkBoxInt 1) NaturalCompletion 1 0 1 (MkGohBound 1) 5
    in not (isValidProportion pZero) &&
       isValidProportion pHalf &&
       isAffineRatio pHalf &&
@@ -53,6 +66,11 @@ public export
       isJust (toSubsetBy isValidProportion pHalf) &&
       isNothing (toSubsetBy isValidProportion pZero) &&
       (canonDynamicsParams ModeLinear == canonDynamicsParams ModeLinear) &&
-      (HyperbolicLorentzBoost == HyperbolicLorentzBoost)) = True
+      (HyperbolicLorentzBoost == HyperbolicLorentzBoost) &&
+      isValidTime (StaticTime 0 1) &&
+      not (isValidTime (StaticTime 5 0)) &&
+      not (s1 == s2) &&
+      isPolyNumber (spreadZ 3) &&
+      isPolyNumber (gohPsiFactor 2)) = True
 prfSpaceSterlingSuite = Refl
 ```
