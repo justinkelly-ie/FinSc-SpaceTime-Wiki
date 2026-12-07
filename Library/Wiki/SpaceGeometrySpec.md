@@ -1,4 +1,4 @@
-# Rational Geometry, Special Relativity, `SpreadPoly` & Regge Curvature in `FinSc-SpaceTime`
+# Rational Geometry, Special Relativity, `GohSpread` & Regge Curvature in `FinSc-SpaceTime`
 
 `FinSc-SpaceTime` builds affine and projective geometry over `FinSc-Box` with zero floating-point approximations, zero transcendental $\sin/\cos/\arccos$ functions, and zero square roots. Instead, `Box BoxInt (Space n)` serves directly as the exact free Laurent polynomial ring $\mathbb{Z}[x_0^{\pm 1}, \dots, x_{n-1}^{\pm 1}]$, so fundamental trigonometric and relativistic laws become finite **compile-time (`QTT 0`) `Refl` normal-form checks** over arbitrary coordinates.
 
@@ -85,7 +85,7 @@ In simplicial General Relativity (Regge calculus), curvature is intrinsic to edg
 - **Why Triple-Spread closure alone is insufficient for vertex curvature:** Both a curved regular tetrahedron corner (three equilateral triangles of $Q = 1$, $3 \times 60^\circ = 180^\circ$) and a flat Euclidean plane (three isosceles $1\text{-}1\text{-}3$ triangles, $3 \times 120^\circ = 360^\circ$) have apex spread `3 : 4` and satisfy `isTripleSpreadClosed (3:4) (3:4) (3:4) == True`!
 - Forming the $3\times 3$ intrinsic scaled vertex Gram matrix `gramFromEdgeQuadrances` and evaluating its exact determinant `det` separates the curvature regimes polynomially (`+4 > 0` for a positively curved tetrahedron tip, `0` for flat Euclidean space, `-32 < 0` for a negatively curved hyperbolic saddle) with zero $\arccos$ or square roots.
 
-At the architectural boundary, `FinScSpaceTime.Dynamics` imports only `Geometry.Affine` (never `Geometry.Projective` or `Geometry.SpreadPoly`), ensuring blind local evolution depends strictly on translation-covariant site/edge nested `Box` differences while `FinSc-Lens` applies `Geometry.Projective` frames and spread readouts externally.
+At the architectural boundary, `FinScSpaceTime.Dynamics` imports only `Geometry.Affine` (never `Geometry.Projective` or `Geometry.GohSpread`), ensuring blind local evolution depends strictly on translation-covariant site/edge nested `Box` differences while `FinSc-Lens` applies `Geometry.Projective` frames and spread readouts externally.
 
 ```idris
 public export
@@ -185,13 +185,13 @@ checkSpaceGeometrySuite =
 
 public export
 0 prfGohSpreadPolyAlgebra :
-  (let z2   = FinScSpaceTime.Geometry.SpreadPoly.spreadZ 2
-       z4   = FinScSpaceTime.Geometry.SpreadPoly.spreadZ 4
+  (let z2   = FinScSpaceTime.Geometry.GohSpread.spreadZ 2
+       z4   = FinScSpaceTime.Geometry.GohSpread.spreadZ 4
        psi4 = FinScBox.PolyNumber.divExactPoly z4 z2
        px   = FinScBox.PolyNumber.polyX
        px2  = FinScBox.RecBox.wrapRecBox (FinScBox.RecBox.scalarKeyRecBox 2)
    in (psi4 == (px - 2) * (px - 2)) &&
-      (FinScSpaceTime.Geometry.SpreadPoly.gohPsiFactor 2 == 4 - px) &&
+      (FinScSpaceTime.Geometry.GohSpread.gohPsiFactor 2 == 4 - px) &&
       (z2 * psi4 == z4) &&
       (FinScBox.PolyNumber.evalPolyAt z2 z2 == z4) &&
       (FinScBox.RecBox.caretRecBox z2 px2 == 4 * px2 - px2 * px2)) = True

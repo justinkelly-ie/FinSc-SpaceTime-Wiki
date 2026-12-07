@@ -6,7 +6,8 @@ import FinScBox.Box [Box](../../../FinSc-Box-Wiki/Library/Wiki/Box.md)
 import FinScBox.RecBox [RecBox](../../../FinSc-Box-Wiki/Library/Wiki/RecBox.md)
 import FinScBox.Views [Views](../../../FinSc-Box-Wiki/Library/Wiki/Views.md)
 import FinScBox.QuadraticExchange [QuadraticExchange](../../../FinSc-Box-Wiki/Library/Wiki/QuadraticExchange.md)
-import FinScSpaceTime.TimeStream [TimeStream](TimeStream.md)
+import FinScSpaceTime.Time.Horizon [Horizon](Horizon.md)
+import FinScSpaceTime.Time.Stream [Stream](Stream.md)
 import public FinScSpaceTime.Geometry.Affine [Affine](Affine.md)
 
 %default total

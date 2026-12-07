@@ -13,7 +13,7 @@ main = do
   putStrLn "  FINSC-SPACETIME GEOMETRY & STERLING WIKI SUITE        "
   putStrLn "========================================================"
   putStrLn "  [SpaceSterlingSpec]  All FinSc-SpaceTime Sterling definitions verified at QTT 0."
-  putStrLn "  [SpaceGeometrySpec]  Triple Quad, Spread Law, SpreadPoly, SR & Regge QTT 0 proofs verified."
+  putStrLn "  [SpaceGeometrySpec]  Triple Quad, Spread Law, GohSpread, SR & Regge QTT 0 proofs verified."
   let gOk = checkSpaceGeometrySuite
   let dOk = checkSpaceDynamicsSuite
   if gOk && dOk

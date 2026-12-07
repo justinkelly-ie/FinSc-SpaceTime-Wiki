@@ -1,4 +1,4 @@
-module FinScSpaceTime.TimeStream
+module FinScSpaceTime.Time.Horizon
 
 import Data.Nat
 import FinScBox.BoxInt [BoxInt](../../../FinSc-Box-Wiki/Library/Wiki/BoxInt.md)

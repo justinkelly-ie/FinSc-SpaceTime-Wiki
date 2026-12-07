@@ -1,6 +1,6 @@
 # Frame-Blind Local Dynamics & Zero-Tag Hereditary Coding in `FinSc-SpaceTime`
 
-`FinSc-SpaceTime.Dynamics` implements local, frame-blind evolution across arbitrary discrete coordinate bases `AxisBasis k` (`Space n` in `ClosedBox (AxisBasis k) (EvolutionState k)` and emergent-dimension `(RecBox BoxInt)` in `HereditaryUniverse`). By strict architectural rule, `Dynamics` imports only `FinSc-Box`, `FinScSpaceTime.TimeStream`, and `FinScSpaceTime.Geometry.Affine`—never `Geometry.Projective` or `Geometry.SpreadPoly`—so local physics evolves purely via translation-covariant site/edge nested `Box` differences without baking in global angles or external frames.
+`FinSc-SpaceTime.Dynamics` implements local, frame-blind evolution across arbitrary discrete coordinate bases `AxisBasis k` (`Space n` in `ClosedBox (AxisBasis k) (EvolutionState k)` and emergent-dimension `(RecBox BoxInt)` in `HereditaryUniverse`). By strict architectural rule, `Dynamics` imports only `FinSc-Box`, `FinScSpaceTime.Time.{Horizon, Stream}`, and `FinScSpaceTime.Geometry.Affine`—never `Geometry.Projective` or `Geometry.GohSpread`—so local physics evolves purely via translation-covariant site/edge nested `Box` differences without baking in global angles or external frames.
 
 ```idris
 module Wiki.SpaceDynamicsSpec
