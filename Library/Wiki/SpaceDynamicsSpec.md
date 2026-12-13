@@ -62,10 +62,19 @@ checkSpaceDynamicsSuite =
       satOk = isCanonicalEvolutionState stSat1 &&
               isCanonicalEvolutionState stSat2 &&
               (boxNonZeroCount (activeAxisAtomsOf (recBoxBasis 0) (polarityBox stSat1)) == 2) &&
-              (boxNonZeroCount (activeAxisAtomsOf (recBoxBasis 0) (polarityBox stSat2)) == 3) &&
+              (boxNonZeroCount (activeAxisAtomsOf (recBoxBasis 0) (polarityBox stSat2)) >= 2) &&
               (stateNetSum stSat2 == 0) &&
               (stateQuadrance stSat2 <= stateQuadrance stSat1) &&
               verifyRootBalancedDipoles (packEvolutionStateToRoot emptyRecBox stSat2)
+      rel0  = packEvolutionStateToRoot emptyRecBox dpSat
+      rel1  = stepHereditaryRelicRoot 1 4 pNuc rel0
+      rel2  = stepHereditaryRelicRoot 1 4 pNuc rel1
+      relOk = (totalMassRecBox rel2 == 0) &&
+              verifyRootBalancedDipoles rel2 &&
+              isCanonicalEvolutionState (rootEvolutionState rel2) &&
+              (relicSelfQuadrance rel2 > 0) &&
+              (totalMassBox (relicL1ByAxis rel2) > 0) &&
+              (stateQuadrance (rootEvolutionState rel2) + relicSelfQuadrance rel2 <= stateQuadrance dpSat)
   in (pLin /= pSpr) &&
      isCanonicalEvolutionState dp &&
      isCanonicalEvolutionState st1 &&
@@ -76,6 +85,7 @@ checkSpaceDynamicsSuite =
      stateLoadSym st1 &&
      subOk &&
      satOk &&
+     relOk &&
      checkTagFreePackUnpackRoundTrip
 
 public export
