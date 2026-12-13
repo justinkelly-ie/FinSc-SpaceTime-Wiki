@@ -38,6 +38,7 @@ Following *Rebuilding Pure Mathematics*, each named `data` or `record` type in `
 | `EvolutionState k` | `Dynamics.Evolution` — `Box (Box (Box BoxInt k) k) StateChannel` | **Yes** | **Recognition:** `isCanonicalEvolutionState` checks `isCanonicalNestedBox` and exact symmetry/antisymmetry on all 3 channels. **Equality:** derived from `Box` (`Ord k => Eq (EvolutionState k)`). |
 | `AxisBasis k` | `Geometry.Affine` — basis adapter record | **No (Adapter Record)** | Bundles coordinate conversion procedures (`axisStep`, `isOddAxis`, `toSiteRecBox`, `fromSiteRecBox`); equality is over its finite basis key trees (`baseAxes`, `unitAxes`), not the functions. |
 | `ClosedBox ctx s` | `Dynamics.ClosedUniverse` — linear `App1` universe handle | **No (Linear Handle)** | Opaque QTT `1` runtime handle enforcing closed causal evolution (`ClosedBox (AxisBasis k) (EvolutionState k)` and `ClosedBox () Configuration`); `closeClosed0D` extracts the Sterling inner state. |
+| `PureObservation uIn out` | `Dynamics.ClosedUniverse` — linear `1 uOut` witness with `0 same` | **No (Linear Handle)** | QTT `1` linear non-interference wrapper certifying read-only inspection (`uOut = uIn`); equality applies to its extracted value `val : out`. |
 
 ## Compile-Time `QTT 0` Sterling Verification
 
