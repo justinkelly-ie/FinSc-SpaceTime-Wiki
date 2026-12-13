@@ -22,7 +22,7 @@ Each closed state `EvolutionState k = Box (Box (Box BoxInt k) k) StateChannel` u
 2. **`loadBox` (`LoadChan`)**: symmetric causal `1`-hop retarded interaction load sourced directly from `quadranceOf (polarityBox st)` (`2 * p(a)^2` on sites and `u_{ab}^2` on links), shifted across nearest neighbors (`c = 1`) via `shiftConvolveNested`.
 3. **`throttleBox` (`ThrottleChan`)**: symmetric integer Bresenham pacing accumulators (`paceStreamStep`), emitting `StreamSkip` pauses at **`0 GohBound`** cost on heavily loaded links while conserving linear polarity `p_A + p_B` and monotonically bounding local quadrance.
 
-Both linear evolution (`ModeLinear`) and factored throttled evolution (`ModeFactor outerPasses innerTicks`) share one `DynamicsParams` record parameterized strictly by `StepMode` and `BoxInt`.
+Both linear evolution (`ModeLinear`), factored throttled evolution (`ModeFactor outerPasses innerTicks`), and uncapped orthogonal axis nucleation (`ModeNucleate outerPasses innerTicks`, redirecting full-bottleneck `yCnt == 0 && sCnt > 0` links via `[] = +M - M` onto `firstMissingAxis`) share one `DynamicsParams` record parameterized strictly by `StepMode` and `BoxInt`.
 
 ---
 
@@ -49,6 +49,23 @@ checkSpaceDynamicsSuite =
       pSpr = canonDynamicsParams (ModeFactor 1 4)
       dp   = seedBoundDipole (spaceBasis {n = 2}) [0, 0] [0, 1] 10
       (st1, (y1, s1)) = stepDynamicsWith (spaceBasis {n = 2}) pLin dp
+      pNuc = canonDynamicsParams (ModeNucleate 1 4)
+      ax1  = recBoxBasis 1
+      dpSub = seedBoundDipole ax1 [0] [1] 4096
+      stSub = stepDynamicsStepsWith ax1 2 pNuc dpSub
+      dpSat = seedBoundDipole ax1 [0] [1] 11000
+      stSat1 = fst (stepDynamicsWith ax1 pNuc dpSat)
+      stSat2 = fst (stepDynamicsWith ax1 pNuc stSat1)
+      subOk = (boxNonZeroCount (activeAxisAtomsOf ax1 (polarityBox stSub)) == 1) &&
+              (stateNetSum stSub == 0) &&
+              (stateQuadrance stSub <= stateQuadrance dpSub)
+      satOk = isCanonicalEvolutionState stSat1 &&
+              isCanonicalEvolutionState stSat2 &&
+              (boxNonZeroCount (activeAxisAtomsOf (recBoxBasis 0) (polarityBox stSat1)) == 2) &&
+              (boxNonZeroCount (activeAxisAtomsOf (recBoxBasis 0) (polarityBox stSat2)) == 3) &&
+              (stateNetSum stSat2 == 0) &&
+              (stateQuadrance stSat2 <= stateQuadrance stSat1) &&
+              verifyRootBalancedDipoles (packEvolutionStateToRoot emptyRecBox stSat2)
   in (pLin /= pSpr) &&
      isCanonicalEvolutionState dp &&
      isCanonicalEvolutionState st1 &&
@@ -57,6 +74,8 @@ checkSpaceDynamicsSuite =
      (statePolarityNet st1 + stateFluxNet st1 == 0) &&
      stateFluxAntisym st1 &&
      stateLoadSym st1 &&
+     subOk &&
+     satOk &&
      checkTagFreePackUnpackRoundTrip
 
 public export

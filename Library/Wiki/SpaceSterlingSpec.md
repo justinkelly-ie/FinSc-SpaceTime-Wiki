@@ -32,7 +32,7 @@ Following *Rebuilding Pure Mathematics*, each named `data` or `record` type in `
 | `Stream t a` | `Time.Stream` — `(startTick : Nat, stepAt : Nat -> StreamStep a)` | **No (Procedure)** | Wraps an unbounded generating procedure `Nat -> StreamStep a`; extensional equality over all `Nat` is not finitely decidable until frozen into a `SolidifiedStream`. |
 | `Proportion` | `Geometry.Projective` — `record Proportion (propNum, propDen : BoxInt)` | **Yes** | **Recognition:** `isValidProportion` excludes `[0 : 0]` (`isAffineRatio` additionally excludes `den == 0`). **Equality:** cross-multiplication `p1.propNum * p2.propDen == p2.propNum * p1.propDen` restricted to valid proportions, preserving transitivity. |
 | `CausalLorentzType` | `Geometry.Projective` — 5-way causal regime enum (`classifyPlaneOn`) | **Yes** | Finite 5-constructor inductive type classifying any 2-key planar operator via `tr^2` vs. `4 * det`; structural `Eq CausalLorentzType`. |
-| `StepMode` | `Dynamics.Evolution` — `ModeLinear \| ModeFactor Nat Nat` | **Yes** | Finite tagged sum over `Nat`; structural `Eq StepMode`. |
+| `StepMode` | `Dynamics.Evolution` — `ModeLinear \| ModeFactor Nat Nat \| ModeNucleate Nat Nat` | **Yes** | Finite tagged sum over `Nat`; structural `Eq StepMode`. |
 | `DynamicsParams` | `Dynamics.Evolution` — 7-field step-parameter bundle | **Yes** | **Recognition:** `isValidDynamicsParams` (`dpGenM0 >= 2`, positive divisors, `0 <= dpDecayNum <= dpDecayDen`, positive `ModeFactor` counts). **Equality:** `Eq DynamicsParams`. |
 | `StateChannel` | `Dynamics.Evolution` — `PolChan \| LoadChan \| ThrottleChan` | **Yes** | Finite 3-constructor enum indexing the nested `EvolutionState` outer `Box`; structural `Eq` and `Ord`. |
 | `EvolutionState k` | `Dynamics.Evolution` — `Box (Box (Box BoxInt k) k) StateChannel` | **Yes** | **Recognition:** `isCanonicalEvolutionState` checks `isCanonicalNestedBox` and exact symmetry/antisymmetry on all 3 channels. **Equality:** derived from `Box` (`Ord k => Eq (EvolutionState k)`). |
@@ -61,8 +61,12 @@ public export
       (st == stM) &&
       (PolChan == PolChan) &&
       (ModeLinear == ModeLinear) &&
+      (ModeNucleate 1 4 == ModeNucleate 1 4) &&
       isValidDynamicsParams (canonDynamicsParams ModeLinear) &&
+      isValidDynamicsParams (canonDynamicsParams (ModeNucleate 1 4)) &&
       not (isValidDynamicsParams (MkDynamicsParams (ModeFactor 0 1) 7 0 16 7 32 1)) &&
+      not (isValidDynamicsParams (MkDynamicsParams (ModeNucleate 0 4) 7 6000000 16 7 32 1)) &&
+      (firstMissingAxis (baseAxesN 2) == axisAtom 2) &&
       isJust (toSubsetBy isValidProportion pHalf) &&
       isNothing (toSubsetBy isValidProportion pZero) &&
       (canonDynamicsParams ModeLinear == canonDynamicsParams ModeLinear) &&
