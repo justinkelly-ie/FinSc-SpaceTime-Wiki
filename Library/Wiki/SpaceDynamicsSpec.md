@@ -22,14 +22,14 @@ Each closed state `EvolutionState k = Box (Box (Box BoxInt k) k) StateChannel` u
 2. **`loadBox` (`LoadChan`)**: symmetric causal `1`-hop retarded interaction load sourced directly from `quadranceOf (polarityBox st)` (`2 * p(a)^2` on sites and `u_{ab}^2` on links), shifted across nearest neighbors (`c = 1`) via `shiftConvolveNested`.
 3. **`throttleBox` (`ThrottleChan`)**: symmetric integer Bresenham pacing accumulators (`paceStreamStep`), emitting `StreamSkip` pauses at **`0 GohBound`** cost on heavily loaded links while conserving linear polarity `p_A + p_B` and monotonically bounding local quadrance.
 
-One universal parameter-free dynamics law governs all regimes: `gohSubTicks = 4` (`2^2`) sub-ticks at `gohBaseGenerator = 8`, simplex `1 / (2D + 1)` retarded load propagation (`stepRetardedLoadBox`), mutual interior bond pacing (`mutualBondLoad`), two-key `([], [[]])` commutator axis emergence (`nextCommutatorAxis`, closing naturally at `3+1D`), and automatic exothermic `tdiv2Box` Shape 5 condensation (`condenseClosedBondShape5`) once `3+1D` closes.
+One universal parameter-free dynamics law governs all regimes: `gohSubTicks = 4` (`2^2`) sub-ticks at `gohBaseGenerator = 8`, simplex `1 / (2D + 1)` retarded load propagation (`stepRetardedLoadBox`), mutual interior bond pacing (`mutualBondLoad`), uniform `P(b_1)` operator-axis emergence (`nextEmergentAxis`, closing naturally via `isAxisAlgebraClosed`), and automatic exothermic `tdiv2Box` Shape 5 condensation (`condenseClosedBondShape5`) once the axis algebra closes.
 
 ---
 
 ## 2. Zero-Tag Five-Shape Hereditary Root Codec
 
 In `HereditaryUniverse`, an entire `EvolutionState (RecBox BoxInt)` is folded directly into a single zero-sum `Configuration` root (`(RecBox BoxInt)`, `totalMassRecBox root == 0`) with **zero synthetic integer tags**. Five mutually disjoint structural shapes coexist in one balanced hereditary multiset:
-1. **Active Vertex**: positive scalar axis atoms `{ [] : i }` (`isSiteKey`)
+1. **Active Vertex**: self-describing antisymmetric operator-axes (`isSiteKey`)
 2. **Active Directed Edge**: `{ wrapRecBox posA : +1, wrapRecBox posB : -1 }` (`mkEdgeKey`)
 3. **Causal Load Dipole**: `wrapRecBox (wrapRecBox loadM)` (`mkSignedWrapKey 1`) paired with `mkSignedWrapKey 1 (-loadM)`
 4. **Throttle Balance Dipole**: `wrapRecBox { thrM : -1 }` (`mkSignedWrapKey (-1)`) paired with `mkSignedWrapKey (-1) (-thrM)`
@@ -47,14 +47,12 @@ checkSpaceDynamicsSuite : Bool
 checkSpaceDynamicsSuite =
   let dp   = seedBoundDipole (spaceBasis {n = 2}) [0, 0] [0, 1] 1
       (st1, (y1, s1)) = stepDynamics (spaceBasis {n = 2}) dp
-      ax0  = recBoxBasis 0
-      dpQ1 = packEvolutionStateToRoot emptyRecBox (seedBoundDipole ax0 [0] [1] 1)
+      dpQ1 = vacuumSplitRoot0D 1
       rQ5  = stepHereditaryStepsRoot 0 5 dpQ1
       qOk  = (totalMassRecBox rQ5 == 0) &&
              (boxNonZeroCount (rootEmergentAxes rQ5) == 1) &&
              (relicSelfQuadrance rQ5 == 0)
-      dp100 = seedBoundDipole ax0 [0] [1] 100
-      r0    = packEvolutionStateToRoot emptyRecBox dp100
+      r0    = vacuumSplitRoot0D 100
       r1    = stepHereditaryStepsRoot 0 1 r0
       r2    = stepHereditaryStepsRoot 0 1 r1
       r3    = stepHereditaryStepsRoot 0 1 r2
@@ -71,7 +69,7 @@ checkSpaceDynamicsSuite =
               verifyRootBalancedDipoles r5 &&
               isCanonicalEvolutionState (rootEvolutionState r5) &&
               (stateNetSum (rootEvolutionState r5) == 0) &&
-              (stateQuadrance (rootEvolutionState r5) + relicSelfQuadrance r5 <= stateQuadrance dp100)
+              (stateQuadrance (rootEvolutionState r5) + relicSelfQuadrance r5 <= 40000)
   in isCanonicalEvolutionState dp &&
      isCanonicalEvolutionState st1 &&
      (y1 > 0) && (s1 == 0) &&
@@ -81,6 +79,7 @@ checkSpaceDynamicsSuite =
      stateLoadSym st1 &&
      qOk &&
      emOk &&
+     checkEmergentOperatorAxes &&
      checkGohSubTickSpreadZ4 &&
      checkTagFreePackUnpackRoundTrip
 
@@ -90,7 +89,7 @@ public export
   , FinScSpaceTime.Dynamics.Evolution.prfQuadranceBoxTotalMass = Refl
   , FinScSpaceTime.Dynamics.Evolution.prfBondFluxCausesDipoleSplit = Refl
   , FinScSpaceTime.Dynamics.Evolution.prfGohSubTickTriple = Refl
-  , FinScSpaceTime.Geometry.Affine.prfCommutatorClosesAtThree = Refl
+  , FinScSpaceTime.Geometry.Affine.prfOperatorAxisRoundTrip = Refl
   , FinScSpaceTime.Dynamics.HereditaryUniverse.prfFiveShapesDisjoint = Refl
   , FinScSpaceTime.Dynamics.HereditaryUniverse.prfTagFreeActiveVertexZeroSum = Refl
   )

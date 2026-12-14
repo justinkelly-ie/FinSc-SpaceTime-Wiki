@@ -59,9 +59,8 @@ public export
       (st == stM) &&
       (PolChan == PolChan) &&
       (gohSubTicks == 4) &&
-      (nextCommutatorAxis True (baseAxesN 1) == Just (axisAtom 1)) &&
-      (nextCommutatorAxis True (baseAxesN 2) == Just (axisAtom 2)) &&
-      (nextCommutatorAxis True (baseAxesN 3) == Nothing) &&
+      isAxisAtom (axisAtom 0) &&
+      not (isAxisAtom emptyRecBox) &&
       isJust (toSubsetBy isValidProportion pHalf) &&
       isNothing (toSubsetBy isValidProportion pZero) &&
       (HyperbolicLorentzBoost == HyperbolicLorentzBoost) &&
