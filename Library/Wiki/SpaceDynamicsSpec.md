@@ -1,6 +1,6 @@
 # Frame-Blind Local Dynamics & Zero-Tag Hereditary Coding in `FinSc-SpaceTime`
 
-`FinSc-SpaceTime.Dynamics` implements local, frame-blind evolution across arbitrary discrete coordinate bases `AxisBasis k` (`Space n` in `ClosedBox (AxisBasis k) (EvolutionState k)` and emergent-dimension `(RecBox BoxInt)` in `HereditaryUniverse`). By strict architectural rule, `Dynamics` imports only `FinSc-Box`, `FinScSpaceTime.Time.{Horizon, Stream}`, and `FinScSpaceTime.Geometry.Affine`—never `Geometry.Projective` or `Geometry.GohSpread`—so local physics evolves purely via translation-covariant site/edge nested `Box` differences without baking in global angles or external frames.
+`FinSc-SpaceTime.Dynamics` implements local, frame-blind evolution across arbitrary discrete coordinate bases `AxisBasis k` (`Space n` in `ClosedBox (AxisBasis k) (EvolutionState k)` and emergent-dimension `(RecBox BoxInt)` in `HereditaryUniverse`). By strict architectural rule, `Dynamics` imports only `FinSc-Box`, `FinScSpaceTime.Time.{Horizon, Stream}`, `FinScSpaceTime.Geometry.Affine`, and `FinScSpaceTime.Geometry.GohSpread`—never `Geometry.Projective`—so local physics evolves purely via translation-covariant site/edge nested `Box` differences without baking in global angles or external frames.
 
 ```idris
 module Wiki.SpaceDynamicsSpec
@@ -22,7 +22,7 @@ Each closed state `EvolutionState k = Box (Box (Box BoxInt k) k) StateChannel` u
 2. **`loadBox` (`LoadChan`)**: symmetric causal `1`-hop retarded interaction load sourced directly from `quadranceOf (polarityBox st)` (`2 * p(a)^2` on sites and `u_{ab}^2` on links), shifted across nearest neighbors (`c = 1`) via `shiftConvolveNested`.
 3. **`throttleBox` (`ThrottleChan`)**: symmetric integer Bresenham pacing accumulators (`paceStreamStep`), emitting `StreamSkip` pauses at **`0 GohBound`** cost on heavily loaded links while conserving linear polarity `p_A + p_B` and monotonically bounding local quadrance.
 
-Both linear evolution (`ModeLinear`), factored throttled evolution (`ModeFactor outerPasses innerTicks`), and uncapped orthogonal axis nucleation (`ModeNucleate outerPasses innerTicks`, redirecting full-bottleneck `yCnt == 0 && sCnt > 0` links via `[] = +M - M` onto `firstMissingAxis`) share one `DynamicsParams` record parameterized strictly by `StepMode` and `BoxInt`.
+One universal parameter-free dynamics law governs all regimes: `gohSubTicks = 4` (`2^2`) sub-ticks at `gohBaseGenerator = 8`, simplex `1 / (2D + 1)` retarded load propagation (`stepRetardedLoadBox`), mutual interior bond pacing (`mutualBondLoad`), two-key `([], [[]])` commutator axis emergence (`nextCommutatorAxis`, closing naturally at `3+1D`), and automatic exothermic `tdiv2Box` Shape 5 condensation (`condenseClosedBondShape5`) once `3+1D` closes.
 
 ---
 
@@ -45,47 +45,43 @@ Both Model A (`ClosedBox (AxisBasis k) (EvolutionState k)`) and Model B (`Closed
 public export
 checkSpaceDynamicsSuite : Bool
 checkSpaceDynamicsSuite =
-  let pLin = canonDynamicsParams ModeLinear
-      pSpr = canonDynamicsParams (ModeFactor 1 4)
-      dp   = seedBoundDipole (spaceBasis {n = 2}) [0, 0] [0, 1] 10
-      (st1, (y1, s1)) = stepDynamicsWith (spaceBasis {n = 2}) pLin dp
-      pNuc = canonDynamicsParams (ModeNucleate 1 4)
-      ax1  = recBoxBasis 1
-      dpSub = seedBoundDipole ax1 [0] [1] 4096
-      stSub = stepDynamicsStepsWith ax1 2 pNuc dpSub
-      dpSat = seedBoundDipole ax1 [0] [1] 11000
-      stSat1 = fst (stepDynamicsWith ax1 pNuc dpSat)
-      stSat2 = fst (stepDynamicsWith ax1 pNuc stSat1)
-      subOk = (boxNonZeroCount (activeAxisAtomsOf ax1 (polarityBox stSub)) == 1) &&
-              (stateNetSum stSub == 0) &&
-              (stateQuadrance stSub <= stateQuadrance dpSub)
-      satOk = isCanonicalEvolutionState stSat1 &&
-              isCanonicalEvolutionState stSat2 &&
-              (boxNonZeroCount (activeAxisAtomsOf (recBoxBasis 0) (polarityBox stSat1)) == 2) &&
-              (boxNonZeroCount (activeAxisAtomsOf (recBoxBasis 0) (polarityBox stSat2)) >= 2) &&
-              (stateNetSum stSat2 == 0) &&
-              (stateQuadrance stSat2 <= stateQuadrance stSat1) &&
-              verifyRootBalancedDipoles (packEvolutionStateToRoot emptyRecBox stSat2)
-      rel0  = packEvolutionStateToRoot emptyRecBox dpSat
-      rel1  = stepHereditaryRelicRoot 1 4 pNuc rel0
-      rel2  = stepHereditaryRelicRoot 1 4 pNuc rel1
-      relOk = (totalMassRecBox rel2 == 0) &&
-              verifyRootBalancedDipoles rel2 &&
-              isCanonicalEvolutionState (rootEvolutionState rel2) &&
-              (relicSelfQuadrance rel2 > 0) &&
-              (totalMassBox (relicL1ByAxis rel2) > 0) &&
-              (stateQuadrance (rootEvolutionState rel2) + relicSelfQuadrance rel2 <= stateQuadrance dpSat)
-  in (pLin /= pSpr) &&
-     isCanonicalEvolutionState dp &&
+  let dp   = seedBoundDipole (spaceBasis {n = 2}) [0, 0] [0, 1] 1
+      (st1, (y1, s1)) = stepDynamics (spaceBasis {n = 2}) dp
+      ax0  = recBoxBasis 0
+      dpQ1 = packEvolutionStateToRoot emptyRecBox (seedBoundDipole ax0 [0] [1] 1)
+      rQ5  = stepHereditaryStepsRoot 0 5 dpQ1
+      qOk  = (totalMassRecBox rQ5 == 0) &&
+             (boxNonZeroCount (rootEmergentAxes rQ5) == 1) &&
+             (relicSelfQuadrance rQ5 == 0)
+      dp100 = seedBoundDipole ax0 [0] [1] 100
+      r0    = packEvolutionStateToRoot emptyRecBox dp100
+      r1    = stepHereditaryStepsRoot 0 1 r0
+      r2    = stepHereditaryStepsRoot 0 1 r1
+      r3    = stepHereditaryStepsRoot 0 1 r2
+      r4    = stepHereditaryStepsRoot 0 1 r3
+      r5    = stepHereditaryStepsRoot 0 1 r4
+      dimOf = boxNonZeroCount . rootEmergentAxes
+      emOk  = (dimOf r0 == 1) && (dimOf r1 == 1) && (dimOf r2 == 2) &&
+              (dimOf r3 == 3) && (dimOf r4 == 3) && (dimOf r5 == 3) &&
+              (relicSelfQuadrance r3 == 0) &&
+              (relicSelfQuadrance r4 > 0) &&
+              (relicSelfQuadrance r5 > 0) &&
+              (boxNonZeroCount (relicL1ByAxis r5) == 3) &&
+              (totalMassRecBox r5 == 0) &&
+              verifyRootBalancedDipoles r5 &&
+              isCanonicalEvolutionState (rootEvolutionState r5) &&
+              (stateNetSum (rootEvolutionState r5) == 0) &&
+              (stateQuadrance (rootEvolutionState r5) + relicSelfQuadrance r5 <= stateQuadrance dp100)
+  in isCanonicalEvolutionState dp &&
      isCanonicalEvolutionState st1 &&
      (y1 > 0) && (s1 == 0) &&
      (stateQuadrance st1 <= stateQuadrance dp) &&
      (statePolarityNet st1 + stateFluxNet st1 == 0) &&
      stateFluxAntisym st1 &&
      stateLoadSym st1 &&
-     subOk &&
-     satOk &&
-     relOk &&
+     qOk &&
+     emOk &&
+     checkGohSubTickSpreadZ4 &&
      checkTagFreePackUnpackRoundTrip
 
 public export
@@ -93,10 +89,12 @@ public export
   ( FinScSpaceTime.Dynamics.Evolution.prfBoundDipoleZeroNet = Refl
   , FinScSpaceTime.Dynamics.Evolution.prfQuadranceBoxTotalMass = Refl
   , FinScSpaceTime.Dynamics.Evolution.prfBondFluxCausesDipoleSplit = Refl
+  , FinScSpaceTime.Dynamics.Evolution.prfGohSubTickTriple = Refl
+  , FinScSpaceTime.Geometry.Affine.prfCommutatorClosesAtThree = Refl
   , FinScSpaceTime.Dynamics.HereditaryUniverse.prfFiveShapesDisjoint = Refl
   , FinScSpaceTime.Dynamics.HereditaryUniverse.prfTagFreeActiveVertexZeroSum = Refl
   )
-prfSpaceDynamicsIdentities = (Refl, Refl, Refl, Refl, Refl)
+prfSpaceDynamicsIdentities = (Refl, Refl, Refl, Refl, Refl, Refl, Refl)
 
 public export
 runPaceCycle : Nat -> BoxInt -> BoxInt -> BoxInt -> (Nat, Nat, BoxInt)

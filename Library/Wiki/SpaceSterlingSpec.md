@@ -6,7 +6,7 @@
 - `FinScSpaceTime.Geometry.Affine` — emergent spatial atoms (`axisAtom`), coordinate bases (`AxisBasis`), dimension-polymorphic nested `Box` metric pairings (`blueMetric`, `redMetric`, `greenMetric`), Archimedes' quadrea (`archimedesQuadrea`), intrinsic $3\times 3$ vertex Gram determinants (`FinScBox.NestedBox.det`), and universal polynomial-ring `QTT 0` theorems over `Box BoxInt (Space n)`.
 - `FinScSpaceTime.Geometry.Projective` — division-free projective `Proportion`s, metric-polymorphic spreads and crosses (`spreadBetween`, `crossBetween`, `spreadFromQuadrances`), universal `QTT 0` proofs of the Spread Law, Cross Law, and Blue+Red Triple Spread Laws, unified metric-parameterized `frameActionBox` frames unifying $SO(3;\mathbb{Q})$ and $SO(1,2;\mathbb{Q})$, `CausalLorentzType` / `classifyPlaneOn`, general $\mathbb{Z}_2$ bipartite `filterNestedBox` + `partitionDiagOffNested` collapse, and `RecBox` Caret laws.
 - `FinScSpaceTime.Geometry.GohSpread` — Rational Trigonometry `PolyNumber` instances (`spreadZ`, `gohDivisorBox`, `gohPsiFactor`, `gohDivisorFactors`) with zero `Time` imports.
-- `FinScSpaceTime.Dynamics.{Evolution, ClosedUniverse, HereditaryUniverse}` — frame-blind local quadratic exchange (`EvolutionState k`, `ClosedBox ctx s`). Crucially, `Dynamics` may import `Time.{Horizon, Stream}` and `Geometry.Affine` and **never** imports `Geometry.Projective` or `Geometry.GohSpread`.
+- `FinScSpaceTime.Dynamics.{Evolution, ClosedUniverse, HereditaryUniverse}` — frame-blind parameter-free local quadratic exchange (`EvolutionState k`, `ClosedBox ctx s`). Crucially, `Dynamics` may import `Time.{Horizon, Stream}`, `Geometry.Affine`, and `Geometry.GohSpread` and **never** imports `Geometry.Projective`.
 
 ```idris
 module Wiki.SpaceSterlingSpec
@@ -32,8 +32,6 @@ Following *Rebuilding Pure Mathematics*, each named `data` or `record` type in `
 | `Stream t a` | `Time.Stream` — `(startTick : Nat, stepAt : Nat -> StreamStep a)` | **No (Procedure)** | Wraps an unbounded generating procedure `Nat -> StreamStep a`; extensional equality over all `Nat` is not finitely decidable until frozen into a `SolidifiedStream`. |
 | `Proportion` | `Geometry.Projective` — `record Proportion (propNum, propDen : BoxInt)` | **Yes** | **Recognition:** `isValidProportion` excludes `[0 : 0]` (`isAffineRatio` additionally excludes `den == 0`). **Equality:** cross-multiplication `p1.propNum * p2.propDen == p2.propNum * p1.propDen` restricted to valid proportions, preserving transitivity. |
 | `CausalLorentzType` | `Geometry.Projective` — 5-way causal regime enum (`classifyPlaneOn`) | **Yes** | Finite 5-constructor inductive type classifying any 2-key planar operator via `tr^2` vs. `4 * det`; structural `Eq CausalLorentzType`. |
-| `StepMode` | `Dynamics.Evolution` — `ModeLinear \| ModeFactor Nat Nat \| ModeNucleate Nat Nat` | **Yes** | Finite tagged sum over `Nat`; structural `Eq StepMode`. |
-| `DynamicsParams` | `Dynamics.Evolution` — 7-field step-parameter bundle | **Yes** | **Recognition:** `isValidDynamicsParams` (`dpGenM0 >= 2`, positive divisors, `0 <= dpDecayNum <= dpDecayDen`, positive `ModeFactor` counts). **Equality:** `Eq DynamicsParams`. |
 | `StateChannel` | `Dynamics.Evolution` — `PolChan \| LoadChan \| ThrottleChan` | **Yes** | Finite 3-constructor enum indexing the nested `EvolutionState` outer `Box`; structural `Eq` and `Ord`. |
 | `EvolutionState k` | `Dynamics.Evolution` — `Box (Box (Box BoxInt k) k) StateChannel` | **Yes** | **Recognition:** `isCanonicalEvolutionState` checks `isCanonicalNestedBox` and exact symmetry/antisymmetry on all 3 channels. **Equality:** derived from `Box` (`Ord k => Eq (EvolutionState k)`). |
 | `AxisBasis k` | `Geometry.Affine` — basis adapter record | **No (Adapter Record)** | Bundles coordinate conversion procedures (`axisStep`, `isOddAxis`, `toSiteRecBox`, `fromSiteRecBox`); equality is over its finite basis key trees (`baseAxes`, `unitAxes`), not the functions. |
@@ -60,16 +58,12 @@ public export
       isCanonicalEvolutionState st &&
       (st == stM) &&
       (PolChan == PolChan) &&
-      (ModeLinear == ModeLinear) &&
-      (ModeNucleate 1 4 == ModeNucleate 1 4) &&
-      isValidDynamicsParams (canonDynamicsParams ModeLinear) &&
-      isValidDynamicsParams (canonDynamicsParams (ModeNucleate 1 4)) &&
-      not (isValidDynamicsParams (MkDynamicsParams (ModeFactor 0 1) 7 0 16 7 32 1)) &&
-      not (isValidDynamicsParams (MkDynamicsParams (ModeNucleate 0 4) 7 6000000 16 7 32 1)) &&
-      (firstMissingAxis (baseAxesN 2) == axisAtom 2) &&
+      (gohSubTicks == 4) &&
+      (nextCommutatorAxis True (baseAxesN 1) == Just (axisAtom 1)) &&
+      (nextCommutatorAxis True (baseAxesN 2) == Just (axisAtom 2)) &&
+      (nextCommutatorAxis True (baseAxesN 3) == Nothing) &&
       isJust (toSubsetBy isValidProportion pHalf) &&
       isNothing (toSubsetBy isValidProportion pZero) &&
-      (canonDynamicsParams ModeLinear == canonDynamicsParams ModeLinear) &&
       (HyperbolicLorentzBoost == HyperbolicLorentzBoost) &&
       isValidTime (StaticTime 0 1) &&
       not (isValidTime (StaticTime 5 0)) &&
