@@ -30,8 +30,9 @@ public export
   (FinScSpaceTime.Geometry.Affine.prfArchimedesSymmetryUniversal = Refl,
    FinScSpaceTime.Geometry.Affine.prfTripleQuadUniversal = Refl,
    FinScSpaceTime.Geometry.Affine.prfThreeFoldQuadreaUniversal = Refl,
-   FinScSpaceTime.Geometry.Projective.prfRedBoostFromPythTriple = Refl)
-prfUniversalAffineAndBoostTheoremsHold = (Refl, Refl, Refl, Refl)
+   FinScSpaceTime.Geometry.Projective.prfRedBoostFromPythTriple = Refl,
+   FinScSpaceTime.Geometry.Projective.prfBlueRotorQuadranceAndReflection = Refl)
+prfUniversalAffineAndBoostTheoremsHold = (Refl, Refl, Refl, Refl, Refl)
 ```
 
 ---
@@ -66,12 +67,14 @@ public export
        (s1, s2, s3) = triangleSpreads redMetric wOut wEnd
        qLaw = MkProportion aTw (4 * q1 * q2 * q3)
        sV12 = MkProportion (-225) 64
+       hRed = actNestedR (householderMatrixOn wOut redMetric wOut) wEnd
    in (sBst == MkProportion (-9) 16) &&
       (cBst == MkProportion 25 16) &&
       (aTw == (-3600)) &&
       (MkProportion s1.propNum (s1.propDen * q1) == qLaw) &&
       (MkProportion s2.propNum (s2.propDen * q2) == qLaw) &&
       (MkProportion s3.propNum (s3.propDen * q3) == qLaw) &&
+      (reflectVector redMetric wOut wEnd == hRed) &&
       isTripleSpreadClosed sBst sBst sV12) = True
 prfSpecialRelativityViaRationalTrig = Refl
 ```
