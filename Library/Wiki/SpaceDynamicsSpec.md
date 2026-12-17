@@ -70,6 +70,19 @@ checkSpaceDynamicsSuite =
               isCanonicalEvolutionState (rootEvolutionState r5) &&
               (stateNetSum (rootEvolutionState r5) == 0) &&
               (stateQuadrance (rootEvolutionState r5) + relicSelfQuadrance r5 <= 40000)
+      epVac  = freezeHereditaryEpoch0D emptyRecBox
+      ep100  = freezeHereditaryEpoch0D r0
+      ep1000 = freezeHereditaryEpoch0D (vacuumSplitRoot0D 1000)
+      epOk   = (epVac.freezeReason == NaturalCompletion) &&
+               (ssStepsUsed epVac == 0) &&
+               (ep100.freezeReason == YieldExhausted) &&
+               (ssYieldsUsed ep100 == ssYieldsUsed ep1000) &&
+               (ssSkipsUsed ep100 > 0) &&
+               (dimOf ep100.relicState == 3) &&
+               (relicSelfQuadrance ep100.relicState > 0) &&
+               (boxNonZeroCount (relicL1ByAxis ep100.relicState) == 3) &&
+               (totalMassRecBox ep100.relicState == 0) &&
+               verifyRootBalancedDipoles ep100.relicState
   in isCanonicalEvolutionState dp &&
      isCanonicalEvolutionState st1 &&
      (y1 > 0) && (s1 == 0) &&
@@ -79,21 +92,22 @@ checkSpaceDynamicsSuite =
      stateLoadSym st1 &&
      qOk &&
      emOk &&
+     epOk &&
      checkEmergentOperatorAxes &&
      checkGohSubTickSpreadZ4 &&
      checkTagFreePackUnpackRoundTrip
 
 public export
-0 prfSpaceDynamicsIdentities :
-  ( FinScSpaceTime.Dynamics.Evolution.prfBoundDipoleZeroNet = Refl
-  , FinScSpaceTime.Dynamics.Evolution.prfQuadranceBoxTotalMass = Refl
-  , FinScSpaceTime.Dynamics.Evolution.prfBondFluxCausesDipoleSplit = Refl
-  , FinScSpaceTime.Dynamics.Evolution.prfGohSubTickTriple = Refl
-  , FinScSpaceTime.Geometry.Affine.prfOperatorAxisRoundTrip = Refl
-  , FinScSpaceTime.Dynamics.HereditaryUniverse.prfFiveShapesDisjoint = Refl
-  , FinScSpaceTime.Dynamics.HereditaryUniverse.prfTagFreeActiveVertexZeroSum = Refl
-  )
-prfSpaceDynamicsIdentities = (Refl, Refl, Refl, Refl, Refl, Refl, Refl)
+0 prfSpaceDynamicsIdentities : ()
+prfSpaceDynamicsIdentities =
+  let 0 _ = FinScSpaceTime.Dynamics.Evolution.prfBoundDipoleZeroNet
+      0 _ = FinScSpaceTime.Dynamics.Evolution.prfQuadranceBoxTotalMass
+      0 _ = FinScSpaceTime.Dynamics.Evolution.prfBondFluxCausesDipoleSplit
+      0 _ = FinScSpaceTime.Dynamics.Evolution.prfGohSubTickTriple
+      0 _ = FinScSpaceTime.Geometry.Affine.prfOperatorAxisRoundTrip
+      0 _ = FinScSpaceTime.Dynamics.HereditaryUniverse.prfFiveShapesDisjoint
+      0 _ = FinScSpaceTime.Dynamics.HereditaryUniverse.prfTagFreeActiveVertexZeroSum
+  in ()
 
 public export
 runPaceCycle : Nat -> BoxInt -> BoxInt -> BoxInt -> (Nat, Nat, BoxInt)

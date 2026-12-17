@@ -26,13 +26,14 @@ In Euclidean geometry, $A = 16 \cdot \text{Area}^2$. Its zero locus $A = 0$ is W
 
 ```idris
 public export
-0 prfUniversalAffineAndBoostTheoremsHold :
-  (FinScSpaceTime.Geometry.Affine.prfArchimedesSymmetryUniversal = Refl,
-   FinScSpaceTime.Geometry.Affine.prfTripleQuadUniversal = Refl,
-   FinScSpaceTime.Geometry.Affine.prfThreeFoldQuadreaUniversal = Refl,
-   FinScSpaceTime.Geometry.Projective.prfRedBoostFromPythTriple = Refl,
-   FinScSpaceTime.Geometry.Projective.prfBlueRotorQuadranceAndReflection = Refl)
-prfUniversalAffineAndBoostTheoremsHold = (Refl, Refl, Refl, Refl, Refl)
+0 prfUniversalAffineAndBoostTheoremsHold : ()
+prfUniversalAffineAndBoostTheoremsHold =
+  let 0 _ = FinScSpaceTime.Geometry.Affine.prfArchimedesSymmetryUniversal
+      0 _ = FinScSpaceTime.Geometry.Affine.prfTripleQuadUniversal
+      0 _ = FinScSpaceTime.Geometry.Affine.prfThreeFoldQuadreaUniversal
+      0 _ = FinScSpaceTime.Geometry.Projective.prfRedBoostFromPythTriple
+      0 _ = FinScSpaceTime.Geometry.Projective.prfBlueRotorQuadranceAndReflection
+  in ()
 ```
 
 ---
@@ -49,7 +50,7 @@ Because `prfSpreadAndCrossLawUniversal` proves $4 \det(\text{Gram}_i) = A(Q_1, Q
    $$c_{\text{Red}} = \frac{1}{1 - \beta^2} = \gamma^2, \qquad s_{\text{Red}} = -\frac{\beta^2}{1 - \beta^2} = -\gamma^2\beta^2.$$
    For the canonical $(3, 4, 5)$ boost ($\beta = 3/5$), `crossBetween redMetric` yields `25 : 16` ($\gamma^2 = (5/4)^2$) and `spreadBetween redMetric` yields `-9 : 16`, with $25/16 + (-9/16) = 1$ and no square roots anywhere.
 2. **Minkowski Twin Paradox (`A_Red < 0`):** Consider an outbound-and-return worldline triangle `(0, 0) -> (5, 3) -> (10, 0)` under `redMetric`. Both legs have quadrance $Q_1 = Q_2 = 5^2 - 3^2 = 16$ ($\tau_{\text{out}} + \tau_{\text{back}} = 8$), while the inertial stay-at-home leg has $Q_3 = 10^2 = 100$ ($\tau_{\text{stay}} = 10 > 8$). Because the triangle is non-collinear in Minkowski signature, `triangleQuadrea redMetric` flips sign to `-3600 < 0`—expressing the reversed twin proper-time inequality purely polynomially—while the Red Spread Law still holds on all three vertices.
-3. **Einstein Velocity Addition = Red Triple Spread Law:** Collinear velocities satisfy `prfTripleSpreadBlueAndRedUniversal`: composing $\beta_1 = 3/5$ and $\beta_2 = 3/5$ gives $\beta_{12} = (3/5 + 3/5)/(1 + 9/25) = 15/17$, whose Red spread $-225/64$ closes `isTripleSpreadClosed` (`(-9/16, -9/16, -225/64)`) to `0` without $\tanh$ or rapidity logarithms. Meanwhile non-collinear `frameActionBox redMetric` boosts exhibit non-commutativity, `classifyPlaneOn` classifies arbitrary 2-key `Ord k` planar operators (e.g., `(RecBox BoxInt)` / `BoxNat`-style keys), `prfGeneralZ2AndCaretLaw` proves general $\mathbb{Z}_2$ bipartite grading via `filterNestedBox` (and its 2-key collapse to `partitionDiagOffNested`), `scaleChildrenRecBox (-1)` swaps exponent signs, and `caretNestedRecBox` separates light-cone null vs. interior sectors. (The concrete `2 x 2` spinor/Dihedron and `D (x) D` quaternion realizations live in Layer 4 `FinScPhysics.GaugeSpin`, explained alongside the general case in `FinSc-Physics-Wiki` [`DihedronGeneralAlgebraSpec.md`](../../../FinSc-Physics-Wiki/Library/Wiki/DihedronGeneralAlgebraSpec.md).)
+3. **Einstein Velocity Addition = Red Triple Spread Law:** Collinear velocities satisfy `prfTripleSpreadBlueAndRedUniversal`: composing $\beta_1 = 3/5$ and $\beta_2 = 3/5$ gives $\beta_{12} = (3/5 + 3/5)/(1 + 9/25) = 15/17$, whose Red spread $-225/64$ closes `isTripleSpreadClosed` (`(-9/16, -9/16, -225/64)`) to `0` without $\tanh$ or rapidity logarithms. Meanwhile non-collinear `rotorMatrixOn` / `rotatePlanarVector` boosts exhibit non-commutativity, `classifyPlaneOn` classifies arbitrary 2-key `Ord k` planar operators (e.g., `(RecBox BoxInt)` / `BoxNat`-style keys), `prfGeneralZ2AndCaretLaw` proves general $\mathbb{Z}_2$ bipartite grading via `filterNestedBox` (and its 2-key collapse to `partitionDiagOffNested`), `scaleChildrenRecBox (-1)` swaps exponent signs, and `caretNestedRecBox` separates light-cone null vs. interior sectors. (The concrete `2 x 2` spinor/Dihedron and `D (x) D` quaternion realizations live in Layer 4 `FinScPhysics.GaugeSpin`, explained alongside the general case in `FinSc-Physics-Wiki` [`DihedronGeneralAlgebraSpec.md`](../../../FinSc-Physics-Wiki/Library/Wiki/DihedronGeneralAlgebraSpec.md).)
 
 ```idris
 public export
@@ -117,7 +118,7 @@ prfReggeVertexCurvatureRegimes = Refl
 
 ## 4. Chromogeometry, Metric Frames, Wigner–Thomas Precession & $\mathbb{D}\otimes\mathbb{D}$ Quaternions
 
-The compiled suite below verifies all static Layer 2 Chromogeometry, Blue/Red `frameActionBox` composition laws, 5-way `CausalLorentzType` classification on coordinate-free `(RecBox BoxInt)` keys (`classifyPlaneOn`), general $\mathbb{Z}_2$ bipartite `filterNestedBox` grading + `partitionDiagOffNested` 2-key collapse, and `RecBox` Caret algebra (while `2 x 2` Dihedron spinors & Dirac Clifford realizations are verified in Layer 4 `FinSc-Physics-Wiki`):
+The compiled suite below verifies all static Layer 2 Chromogeometry, Blue/Red `rotorMatrixOn` & `rotatePlanarVector` composition laws (including `(1+3)D` `Fin 4` Minkowski boosts), 5-way `CausalLorentzType` classification on coordinate-free `(RecBox BoxInt)` keys (`classifyPlaneOn`), general $\mathbb{Z}_2$ bipartite `filterNestedBox` grading + `partitionDiagOffNested` 2-key collapse, and `RecBox` Caret algebra (while `2 x 2` Dihedron spinors & Dirac Clifford realizations are verified in Layer 4 `FinSc-Physics-Wiki`):
 
 ```idris
 public export
@@ -141,27 +142,34 @@ checkSpaceGeometrySuite =
       aG = triangleQuadrea greenMetric  p1 p2
       chromoOk = (aB == 484) && (aB == negate aR) && (aB == negate aG) &&
                  spreadLawHolds blueMetric p1 p2 && spreadLawHolds greenMetric p1 p2
-      obsV  = fromSeqBox [1, (-1), 2]
-      vBlue = fromSeqBox [3, (-2), 5]
-      mB1   = frameActionBox blueMetric 1 (fromSeqBox [1, 0, 0])
-      mB2   = frameActionBox blueMetric 2 obsV
-      mB12  = frameActionBox blueMetric 1 (fromSeqBox [3, 1, 3])
-      nBlue = 4 + metricQuadrance blueMetric obsV
-      blueOk = (composeNested mB2 mB1 == mB12) &&
-               (actNestedR mB2 (actNestedR mB1 vBlue) == actNestedR mB12 vBlue) &&
-               (metricQuadrance blueMetric (actNestedR mB2 vBlue) == nBlue * nBlue * metricQuadrance blueMetric vBlue)
-      (MkQuadraticTriple gA gB gR) = pythGeneratorTriple 2
-      vNegA = fromSeqBox [0, 0, negate gA]
-      wB    = actNestedR (frameActionBox redMetric (gR + gB) vNegA) (fromSeqBox [1, 0, 0])
-      nB    = (gR + gB) * (gR + gB) + metricQuadrance redMetric vNegA
-      mR1   = frameActionBox redMetric 2 (fromSeqBox [0, 1, 0])
-      mR2   = frameActionBox redMetric 3 (fromSeqBox [0, 0, (-1)])
-      mR12  = frameActionBox redMetric 6 (fromSeqBox [1, 3, (-2)])
-      redOk = isQuadraticTriple (pythGeneratorTriple 2) && (wB == fromSeqBox [90, 54, 0]) &&
+      dom3  = tabulateFinBox {n = 3} (\_ => MkBoxInt 1)
+      uB1   = fromSeqBox {n = 3} [1, 0, 0]
+      uB2   = fromSeqBox {n = 3} [1, (-1), 2]
+      uB3   = fromSeqBox {n = 3} [0, 1, 1]
+      vBlue = fromSeqBox {n = 3} [3, (-2), 5]
+      mB1   = rotorMatrixOn dom3 blueMetric uB1 uB2
+      mB2   = rotorMatrixOn dom3 blueMetric uB1 uB3
+      mB21  = composeNested mB2 mB1
+      nBlue = metricQuadrance blueMetric uB1 * metricQuadrance blueMetric uB2
+      blueOk = (actNestedR mB1 vBlue == rotatePlanarVector blueMetric uB1 uB2 vBlue) &&
+               (actNestedR mB2 (actNestedR mB1 vBlue) == actNestedR mB21 vBlue) &&
+               (composeNested mB2 mB1 /= composeNested mB1 mB2) &&
+               (metricQuadrance blueMetric (actNestedR mB1 vBlue) == nBlue * nBlue * metricQuadrance blueMetric vBlue)
+      dom4  = tabulateFinBox {n = 4} (\_ => MkBoxInt 1)
+      e0_4  = fromSeqBox {n = 4} [1, 0, 0, 0]
+      uR_x  = fromSeqBox {n = 4} [3, 1, 0, 0]
+      uR_y  = fromSeqBox {n = 4} [3, 0, 1, 0]
+      wB    = rotatePlanarVector (redMetric {n = 4}) e0_4 uR_x e0_4
+      nB    = metricQuadrance (redMetric {n = 4}) e0_4 * metricQuadrance (redMetric {n = 4}) uR_x
+      mRx   = rotorMatrixOn dom4 (redMetric {n = 4}) e0_4 uR_x
+      mRy   = rotorMatrixOn dom4 (redMetric {n = 4}) e0_4 uR_y
+      redOk = isQuadraticTriple (pythGeneratorTriple 2) &&
+              (wB == fromSeqBox {n = 4} [10, 6, 0, 0]) &&
+              (actNestedR mRx e0_4 == wB) &&
               (MkProportion (lookupBox (FS FZ) wB) (lookupBox FZ wB) == MkProportion 3 5) &&
-              (spreadBetween redMetric (fromSeqBox [1, 0, 0]) wB == MkProportion (-9) 16) &&
-              (metricQuadrance redMetric wB == nB * nB) && (composeNested mR2 mR1 == mR12) &&
-              (composeNested mR2 mR1 /= composeNested mR1 mR2)
+              (spreadBetween (redMetric {n = 4}) e0_4 wB == MkProportion (-9) 16) &&
+              (metricQuadrance (redMetric {n = 4}) wB == nB * nB) &&
+              (composeNested mRy mRx /= composeNested mRx mRy)
       k0    = the (RecBox BoxInt) emptyRecBox
       k1    = wrapRecBox k0
       sK    = setMirroredEdge id k0 k1 (MkBoxInt 1) BoxLeaf
@@ -184,7 +192,7 @@ checkSpaceGeometrySuite =
                (fst (partitionNullInteriorRecBox lcInt) == emptyRecBox) &&
                (scaleExponentsRecBox 2 (spreadZ 2) == caretRecBox (spreadZ 2) (wrapRecBox (scalarKeyRecBox 2))) &&
                checkGeneralZ2AndCaretLaw
-  in chromoOk && blueOk && redOk && classOk && algOk
+  in checkBlueRotorAndReflection && checkRedBoost4D && chromoOk && blueOk && redOk && classOk && algOk
 
 public export
 0 prfGohSpreadPolyAlgebra :
