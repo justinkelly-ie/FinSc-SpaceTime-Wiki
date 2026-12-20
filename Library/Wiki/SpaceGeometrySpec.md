@@ -20,7 +20,7 @@ Given three quadrances $(Q_1, Q_2, Q_3)$ between three vertices, **Archimedes' q
 $$A(Q_1, Q_2, Q_3) = (Q_1 + Q_2 + Q_3)^2 - 2(Q_1^2 + Q_2^2 + Q_3^2) = 4 Q_1 Q_2 - (Q_1 + Q_2 - Q_3)^2.$$
 
 In Euclidean geometry, $A = 16 \cdot \text{Area}^2$. Its zero locus $A = 0$ is Wildberger's **Triple Quad Formula**, characterizing collinear triples without square roots. Rather than checking a finite list of numerical triples, `FinScSpaceTime.Geometry.Affine` evaluates polynomials on the free generators `polyVar i` of `Box BoxInt (Space n)`—certifying three universal identities at compile time:
-- `prfArchimedesSymmetryUniversal`: equality of symmetric and polarized Archimedes forms in $\mathbb{Z}[q_1, q_2, q_3]$,
+- `prfQuadreaSymmetryUniversal`: equality of symmetric and polarized quadrea forms in $\mathbb{Z}[q_1, q_2, q_3]$,
 - `prfTripleQuadUniversal`: $A(d_1^2, d_2^2, (d_1 + d_2)^2) = 0$ universally in $\mathbb{Z}[d_1, d_2]$,
 - `prfThreeFoldQuadreaUniversal`: Wildberger's Chromogeometry **Three-Fold Quadrea Theorem** ($A_{\text{Blue}} = -A_{\text{Red}} = -A_{\text{Green}}$) universally in $\mathbb{Z}[x_1, y_1, x_2, y_2]$.
 
@@ -56,7 +56,7 @@ public export
        (s1, s2, s3) = triangleSpreads redMetric wOut wEnd
        qLaw = MkProportion aTw (4 * q1 * q2 * q3)
        sV12 = MkProportion (-225) 64
-       hRed = actNestedR (householderMatrixOn wOut redMetric wOut) wEnd
+       hRed = actNestedR (reflectionMatrixOn wOut redMetric wOut) wEnd
    in (sBst == MkProportion (-9) 16) &&
       (cBst == MkProportion 25 16) &&
       (aTw == (-3600)) &&
@@ -81,21 +81,21 @@ At the architectural boundary, `FinScSpaceTime.Dynamics` imports only `Geometry.
 
 ```idris
 public export
-reggeTetraEdgeQ : (qSpoke, qBase : BoxInt) -> Box (Box BoxInt (Fin 4)) (Fin 4)
-reggeTetraEdgeQ qSpoke qBase =
+starTetraEdgeQ : (qSpoke, qBase : BoxInt) -> Box (Box BoxInt (Fin 4)) (Fin 4)
+starTetraEdgeQ qSpoke qBase =
   fromListMirroredNested id
     [ (FZ, FS FZ, qSpoke), (FZ, FS (FS FZ), qSpoke), (FZ, FS (FS (FS FZ)), qSpoke)
     , (FS FZ, FS (FS FZ), qBase), (FS FZ, FS (FS (FS FZ)), qBase), (FS (FS FZ), FS (FS (FS FZ)), qBase)
     ]
 
 public export
-checkReggeVertexCurvatureRegimes : Bool
-checkReggeVertexCurvatureRegimes =
+checkStarCurvatureRegimes : Bool
+checkStarCurvatureRegimes =
   let sTet  = spreadFromQuadrances (MkBoxInt 1) (MkBoxInt 1) (MkBoxInt 1)
       sFlat = spreadFromQuadrances (MkBoxInt 1) (MkBoxInt 1) (MkBoxInt 3)
-      dTet  = det (gramFromEdgeQuadrances (reggeTetraEdgeQ 1 1))
-      dFlat = det (gramFromEdgeQuadrances (reggeTetraEdgeQ 1 3))
-      dSad  = det (gramFromEdgeQuadrances (reggeTetraEdgeQ 1 4))
+      dTet  = det (gramFromEdgeQuadrances (starTetraEdgeQ 1 1))
+      dFlat = det (gramFromEdgeQuadrances (starTetraEdgeQ 1 3))
+      dSad  = det (gramFromEdgeQuadrances (starTetraEdgeQ 1 4))
   in (sTet == MkProportion 3 4) &&
      (sFlat == MkProportion 3 4) &&
      isTripleSpreadClosed sTet sTet sTet &&
@@ -104,9 +104,9 @@ checkReggeVertexCurvatureRegimes =
      (dSad == MkBoxInt (-32))
 
 public export
-0 prfReggeVertexCurvatureRegimes :
-  Wiki.SpaceGeometrySpec.checkReggeVertexCurvatureRegimes = True
-prfReggeVertexCurvatureRegimes = Refl
+0 prfStarCurvatureRegimes :
+  Wiki.SpaceGeometrySpec.checkStarCurvatureRegimes = True
+prfStarCurvatureRegimes = Refl
 ```
 
 ---

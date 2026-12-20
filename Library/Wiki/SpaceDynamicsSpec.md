@@ -17,10 +17,10 @@ import FinScSpaceTime.Dynamics.HereditaryUniverse
 
 ## 1. Blind Local Exchange, Causal `1`-Hop Load & Bresenham Pacing
 
-Each closed state `EvolutionState k = Box (Box (Box BoxInt k) k) StateChannel` unifies three canonical nested `Box (Box BoxInt k) k` channels under one parent-child container:
-1. **`polarityBox` (`PolChan`)**: signed site polarities `p(a)` on the diagonal and antisymmetric directed fluxes `u_{ab} = -u_{ba}` off the diagonal.
-2. **`loadBox` (`LoadChan`)**: symmetric causal `1`-hop retarded interaction load sourced directly from `quadranceOf (polarityBox st)` (`2 * p(a)^2` on sites and `u_{ab}^2` on links), shifted across nearest neighbors (`c = 1`) via `shiftConvolveNested`.
-3. **`throttleBox` (`ThrottleChan`)**: symmetric integer Bresenham pacing accumulators (`paceStreamStep`), emitting `StreamSkip` pauses at **`0 GohBound`** cost on heavily loaded links while conserving linear polarity `p_A + p_B` and monotonically bounding local quadrance.
+Each closed state `EvolutionState k = Box (Box (Box BoxInt k) k) (Fin 3)` unifies three canonical nested `Box (Box BoxInt k) k` channels under one parent-child container:
+1. **`polarityBox` (`0`)**: signed site polarities `p(a)` on the diagonal and antisymmetric directed fluxes `u_{ab} = -u_{ba}` off the diagonal.
+2. **`loadBox` (`1`)**: symmetric causal `1`-hop retarded interaction load sourced directly from `quadranceOf (polarityBox st)` (`2 * p(a)^2` on sites and `u_{ab}^2` on links), shifted across nearest neighbors (`c = 1`) via `shiftConvolveNested`.
+3. **`throttleBox` (`2`)**: symmetric integer pacing accumulators (`paceStreamStep`; historically Bresenham pacing), emitting `StreamSkip` pauses at **`0 GohBound`** cost on heavily loaded links while conserving linear polarity `p_A + p_B` and monotonically bounding local quadrance.
 
 One universal parameter-free dynamics law governs all regimes: `gohSubTicks = 4` (`2^2`) sub-ticks at `gohBaseGenerator = 8`, simplex `1 / (2D + 1)` retarded load propagation (`stepRetardedLoadBox`), mutual interior bond pacing (`mutualBondLoad`), uniform `P(b_1)` operator-axis emergence (`nextEmergentAxis`, closing naturally via `isAxisAlgebraClosed`), and automatic exothermic `tdiv2Box` Shape 5 condensation (`condenseClosedBondShape5`) once the axis algebra closes.
 
