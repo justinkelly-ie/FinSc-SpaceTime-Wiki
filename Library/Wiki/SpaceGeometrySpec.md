@@ -24,18 +24,6 @@ In Euclidean geometry, $A = 16 \cdot \text{Area}^2$. Its zero locus $A = 0$ is W
 - `prfTripleQuadUniversal`: $A(d_1^2, d_2^2, (d_1 + d_2)^2) = 0$ universally in $\mathbb{Z}[d_1, d_2]$,
 - `prfThreeFoldQuadreaUniversal`: Wildberger's Chromogeometry **Three-Fold Quadrea Theorem** ($A_{\text{Blue}} = -A_{\text{Red}} = -A_{\text{Green}}$) universally in $\mathbb{Z}[x_1, y_1, x_2, y_2]$.
 
-```idris
-public export
-0 prfUniversalAffineAndBoostTheoremsHold : ()
-prfUniversalAffineAndBoostTheoremsHold =
-  let 0 _ = FinScSpaceTime.Geometry.Affine.prfArchimedesSymmetryUniversal
-      0 _ = FinScSpaceTime.Geometry.Affine.prfTripleQuadUniversal
-      0 _ = FinScSpaceTime.Geometry.Affine.prfThreeFoldQuadreaUniversal
-      0 _ = FinScSpaceTime.Geometry.Projective.prfRedBoostFromPythTriple
-      0 _ = FinScSpaceTime.Geometry.Projective.prfBlueRotorQuadranceAndReflection
-  in ()
-```
-
 ---
 
 ## 2. Projective Spread Law & Why It Drives Special Relativity
@@ -93,24 +81,31 @@ At the architectural boundary, `FinScSpaceTime.Dynamics` imports only `Geometry.
 
 ```idris
 public export
+reggeTetraEdgeQ : (qSpoke, qBase : BoxInt) -> Box (Box BoxInt (Fin 4)) (Fin 4)
+reggeTetraEdgeQ qSpoke qBase =
+  fromListMirroredNested id
+    [ (FZ, FS FZ, qSpoke), (FZ, FS (FS FZ), qSpoke), (FZ, FS (FS (FS FZ)), qSpoke)
+    , (FS FZ, FS (FS FZ), qBase), (FS FZ, FS (FS (FS FZ)), qBase), (FS (FS FZ), FS (FS (FS FZ)), qBase)
+    ]
+
+public export
+checkReggeVertexCurvatureRegimes : Bool
+checkReggeVertexCurvatureRegimes =
+  let sTet  = spreadFromQuadrances (MkBoxInt 1) (MkBoxInt 1) (MkBoxInt 1)
+      sFlat = spreadFromQuadrances (MkBoxInt 1) (MkBoxInt 1) (MkBoxInt 3)
+      dTet  = det (gramFromEdgeQuadrances (reggeTetraEdgeQ 1 1))
+      dFlat = det (gramFromEdgeQuadrances (reggeTetraEdgeQ 1 3))
+      dSad  = det (gramFromEdgeQuadrances (reggeTetraEdgeQ 1 4))
+  in (sTet == MkProportion 3 4) &&
+     (sFlat == MkProportion 3 4) &&
+     isTripleSpreadClosed sTet sTet sTet &&
+     (dTet == MkBoxInt 4) &&
+     (dFlat == MkBoxInt 0) &&
+     (dSad == MkBoxInt (-32))
+
+public export
 0 prfReggeVertexCurvatureRegimes :
-  (let sTet  = spreadFromQuadrances 1 1 1
-       sFlat = spreadFromQuadrances 1 1 3
-       edgeQ = \qSpoke, qBase =>
-                 the (Box (Box BoxInt (Fin 4)) (Fin 4)) $
-                   fromListMirroredNested id
-                     [ (FZ, FS FZ, qSpoke), (FZ, FS (FS FZ), qSpoke), (FZ, FS (FS (FS FZ)), qSpoke)
-                     , (FS FZ, FS (FS FZ), qBase), (FS FZ, FS (FS (FS FZ)), qBase), (FS (FS FZ), FS (FS (FS FZ)), qBase)
-                     ]
-       dTet  = det (gramFromEdgeQuadrances (edgeQ 1 1))
-       dFlat = det (gramFromEdgeQuadrances (edgeQ 1 3))
-       dSad  = det (gramFromEdgeQuadrances (edgeQ 1 4))
-   in (sTet == MkProportion 3 4) &&
-      (sFlat == MkProportion 3 4) &&
-      isTripleSpreadClosed sTet sTet sTet &&
-      (dTet == MkBoxInt 4) &&
-      (dFlat == MkBoxInt 0) &&
-      (dSad == MkBoxInt (-32))) = True
+  Wiki.SpaceGeometrySpec.checkReggeVertexCurvatureRegimes = True
 prfReggeVertexCurvatureRegimes = Refl
 ```
 
@@ -133,16 +128,19 @@ spreadLawHolds g v1 v2 =
       per  = \s, q => MkProportion s.propNum (s.propDen * q)
   in (per s1 q1 == quad) && (per s2 q2 == quad) && (per s3 q3 == quad)
 
-public export
-checkSpaceGeometrySuite : Bool
-checkSpaceGeometrySuite =
-  let p1 = fromSeqBox {n = 2} [3, 1]; p2 = fromSeqBox {n = 2} [1, 4]
-      aB = triangleQuadrea blueMetric   p1 p2
-      aR = triangleQuadrea redMetric    p1 p2
-      aG = triangleQuadrea greenMetric  p1 p2
-      chromoOk = (aB == 484) && (aB == negate aR) && (aB == negate aG) &&
-                 spreadLawHolds blueMetric p1 p2 && spreadLawHolds greenMetric p1 p2
-      dom3  = tabulateFinBox {n = 3} (\_ => MkBoxInt 1)
+checkChromoSuite : Bool
+checkChromoSuite =
+  let p1 = fromSeqBox {n = 2} [3, 1]
+      p2 = fromSeqBox {n = 2} [1, 4]
+      aB = triangleQuadrea blueMetric  p1 p2
+      aR = triangleQuadrea redMetric   p1 p2
+      aG = triangleQuadrea greenMetric p1 p2
+  in (aB == 484) && (aB == negate aR) && (aB == negate aG) &&
+     spreadLawHolds blueMetric p1 p2 && spreadLawHolds greenMetric p1 p2
+
+checkBlueRotorSuite : Bool
+checkBlueRotorSuite =
+  let dom3  = tabulateFinBox {n = 3} (\_ => MkBoxInt 1)
       uB1   = fromSeqBox {n = 3} [1, 0, 0]
       uB2   = fromSeqBox {n = 3} [1, (-1), 2]
       uB3   = fromSeqBox {n = 3} [0, 1, 1]
@@ -151,48 +149,61 @@ checkSpaceGeometrySuite =
       mB2   = rotorMatrixOn dom3 blueMetric uB1 uB3
       mB21  = composeNested mB2 mB1
       nBlue = metricQuadrance blueMetric uB1 * metricQuadrance blueMetric uB2
-      blueOk = (actNestedR mB1 vBlue == rotatePlanarVector blueMetric uB1 uB2 vBlue) &&
-               (actNestedR mB2 (actNestedR mB1 vBlue) == actNestedR mB21 vBlue) &&
-               (composeNested mB2 mB1 /= composeNested mB1 mB2) &&
-               (metricQuadrance blueMetric (actNestedR mB1 vBlue) == nBlue * nBlue * metricQuadrance blueMetric vBlue)
-      dom4  = tabulateFinBox {n = 4} (\_ => MkBoxInt 1)
-      e0_4  = fromSeqBox {n = 4} [1, 0, 0, 0]
-      uR_x  = fromSeqBox {n = 4} [3, 1, 0, 0]
-      uR_y  = fromSeqBox {n = 4} [3, 0, 1, 0]
-      wB    = rotatePlanarVector (redMetric {n = 4}) e0_4 uR_x e0_4
-      nB    = metricQuadrance (redMetric {n = 4}) e0_4 * metricQuadrance (redMetric {n = 4}) uR_x
-      mRx   = rotorMatrixOn dom4 (redMetric {n = 4}) e0_4 uR_x
-      mRy   = rotorMatrixOn dom4 (redMetric {n = 4}) e0_4 uR_y
-      redOk = isQuadraticTriple (pythGeneratorTriple 2) &&
-              (wB == fromSeqBox {n = 4} [10, 6, 0, 0]) &&
-              (actNestedR mRx e0_4 == wB) &&
-              (MkProportion (lookupBox (FS FZ) wB) (lookupBox FZ wB) == MkProportion 3 5) &&
-              (spreadBetween (redMetric {n = 4}) e0_4 wB == MkProportion (-9) 16) &&
-              (metricQuadrance (redMetric {n = 4}) wB == nB * nB) &&
-              (composeNested mRy mRx /= composeNested mRx mRy)
-      k0    = the (RecBox BoxInt) emptyRecBox
-      k1    = wrapRecBox k0
-      sK    = setMirroredEdge id k0 k1 (MkBoxInt 1) BoxLeaf
-      jK    = setMirroredEdge negWeight k0 k1 (MkBoxInt (-1)) BoxLeaf
-      nilK  = subM sK jK
-      idK   = diagEmbedNested (setBox k0 (MkBoxInt 1) (singletonBox k1 (MkBoxInt 1)))
-      classes = map (classifyPlaneOn (k0, k1))
-                  [ scaleM (MkBoxInt 2) idK <+> jK
-                  , scaleM (MkBoxInt 2) idK <+> diagEmbedNested (setBox k0 (MkBoxInt (-1)) (singletonBox k1 (MkBoxInt 1)))
-                  , scaleM (MkBoxInt 3) idK <+> scaleM (MkBoxInt 2) sK <+> scaleM (MkBoxInt 2) jK
-                  , jK
-                  , idK <+> sK ]
-      classOk = classes == [ EllipticSpatialRotation, HyperbolicLorentzBoost, ParabolicNullRotation
-                           , InvolutionHalfTurn, SingularNullRotor ]
-      lcNull = selfCaretRecBox (lightConeRecBox 3 3)
-      lcInt  = selfCaretRecBox (lightConeRecBox 5 3)
-      (nullPart, intPart) = partitionNullInteriorRecBox lcNull
-      algOk  = (composeNested nilK nilK == BoxLeaf) &&
-               (nullPart /= emptyRecBox) && (intPart /= emptyRecBox) &&
-               (fst (partitionNullInteriorRecBox lcInt) == emptyRecBox) &&
-               (scaleExponentsRecBox 2 (spreadZ 2) == caretRecBox (spreadZ 2) (wrapRecBox (scalarKeyRecBox 2))) &&
-               checkGeneralZ2AndCaretLaw
-  in checkBlueRotorAndReflection && checkRedBoost4D && chromoOk && blueOk && redOk && classOk && algOk
+  in checkBlueRotorAndReflection &&
+     (actNestedR mB1 vBlue == rotatePlanarVector blueMetric uB1 uB2 vBlue) &&
+     (actNestedR mB2 (actNestedR mB1 vBlue) == actNestedR mB21 vBlue) &&
+     (composeNested mB2 mB1 /= composeNested mB1 mB2) &&
+     (metricQuadrance blueMetric (actNestedR mB1 vBlue) == nBlue * nBlue * metricQuadrance blueMetric vBlue)
+
+checkRedRotorSuite : Bool
+checkRedRotorSuite =
+  let dom4 = tabulateFinBox {n = 4} (\_ => MkBoxInt 1)
+      e0_4 = fromSeqBox {n = 4} [1, 0, 0, 0]
+      uR_x = fromSeqBox {n = 4} [3, 1, 0, 0]
+      uR_y = fromSeqBox {n = 4} [3, 0, 1, 0]
+      wB   = rotatePlanarVector (redMetric {n = 4}) e0_4 uR_x e0_4
+      nB   = metricQuadrance (redMetric {n = 4}) e0_4 * metricQuadrance (redMetric {n = 4}) uR_x
+      mRx  = rotorMatrixOn dom4 (redMetric {n = 4}) e0_4 uR_x
+      mRy  = rotorMatrixOn dom4 (redMetric {n = 4}) e0_4 uR_y
+  in checkRedBoost4D &&
+     isQuadraticTriple (pythGeneratorTriple 2) &&
+     (wB == fromSeqBox {n = 4} [10, 6, 0, 0]) &&
+     (actNestedR mRx e0_4 == wB) &&
+     (MkProportion (lookupBox (FS FZ) wB) (lookupBox FZ wB) == MkProportion 3 5) &&
+     (spreadBetween (redMetric {n = 4}) e0_4 wB == MkProportion (-9) 16) &&
+     (metricQuadrance (redMetric {n = 4}) wB == nB * nB) &&
+     (composeNested mRy mRx /= composeNested mRx mRy)
+
+checkPlanarCaretSuite : Bool
+checkPlanarCaretSuite =
+  let k0        = the (RecBox BoxInt) emptyRecBox
+      k1        = wrapRecBox k0
+      sK        = setMirroredEdge id k0 k1 (MkBoxInt 1) BoxLeaf
+      jK        = setMirroredEdge negWeight k0 k1 (MkBoxInt (-1)) BoxLeaf
+      nilK      = subM sK jK
+      idK       = diagEmbedNested (setBox k0 (MkBoxInt 1) (singletonBox k1 (MkBoxInt 1)))
+      classes   = map (classifyPlaneOn (k0, k1))
+                    [ scaleM (MkBoxInt 2) idK <+> jK
+                    , scaleM (MkBoxInt 2) idK <+> diagEmbedNested (setBox k0 (MkBoxInt (-1)) (singletonBox k1 (MkBoxInt 1)))
+                    , scaleM (MkBoxInt 3) idK <+> scaleM (MkBoxInt 2) sK <+> scaleM (MkBoxInt 2) jK
+                    , jK
+                    , idK <+> sK ]
+      classOk   = classes == [ EllipticSpatialRotation, HyperbolicLorentzBoost, ParabolicNullRotation
+                             , InvolutionHalfTurn, SingularNullRotor ]
+      nullSplit = partitionNullInteriorRecBox (selfCaretRecBox (lightConeRecBox 3 3))
+      intSplit  = partitionNullInteriorRecBox (selfCaretRecBox (lightConeRecBox 5 3))
+  in classOk &&
+     (composeNested nilK nilK == BoxLeaf) &&
+     (fst nullSplit /= emptyRecBox) &&
+     (snd nullSplit /= emptyRecBox) &&
+     (fst intSplit == emptyRecBox) &&
+     (scaleExponentsRecBox 2 (spreadZ 2) == caretRecBox (spreadZ 2) (wrapRecBox (scalarKeyRecBox 2))) &&
+     checkGeneralZ2AndCaretLaw
+
+public export
+checkSpaceGeometrySuite : Bool
+checkSpaceGeometrySuite =
+  checkChromoSuite && checkBlueRotorSuite && checkRedRotorSuite && checkPlanarCaretSuite
 
 public export
 0 prfGohSpreadPolyAlgebra :

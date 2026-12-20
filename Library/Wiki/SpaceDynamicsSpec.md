@@ -98,18 +98,6 @@ checkSpaceDynamicsSuite =
      checkTagFreePackUnpackRoundTrip
 
 public export
-0 prfSpaceDynamicsIdentities : ()
-prfSpaceDynamicsIdentities =
-  let 0 _ = FinScSpaceTime.Dynamics.Evolution.prfBoundDipoleZeroNet
-      0 _ = FinScSpaceTime.Dynamics.Evolution.prfQuadranceBoxTotalMass
-      0 _ = FinScSpaceTime.Dynamics.Evolution.prfBondFluxCausesDipoleSplit
-      0 _ = FinScSpaceTime.Dynamics.Evolution.prfGohSubTickTriple
-      0 _ = FinScSpaceTime.Geometry.Affine.prfOperatorAxisRoundTrip
-      0 _ = FinScSpaceTime.Dynamics.HereditaryUniverse.prfFiveShapesDisjoint
-      0 _ = FinScSpaceTime.Dynamics.HereditaryUniverse.prfTagFreeActiveVertexZeroSum
-  in ()
-
-public export
 runPaceCycle : Nat -> BoxInt -> BoxInt -> BoxInt -> (Nat, Nat, BoxInt)
 runPaceCycle = paceStreamSteps
 
