@@ -1,4 +1,4 @@
-# Rational Geometry, Special Relativity, `GohSpread` & Regge Curvature in `FinSc-SpaceTime`
+# Rational Geometry, Special Relativity, `GohSpread` & Discrete Simplicial Curvature in `FinSc-SpaceTime`
 
 `FinSc-SpaceTime` builds affine and projective geometry over `FinSc-Box` with zero floating-point approximations, zero transcendental $\sin/\cos/\arccos$ functions, and zero square roots. Instead, `Box BoxInt (Space n)` serves directly as the exact free Laurent polynomial ring $\mathbb{Z}[x_0^{\pm 1}, \dots, x_{n-1}^{\pm 1}]$, so fundamental trigonometric and relativistic laws become finite **compile-time (`QTT 0`) `Refl` normal-form checks** over arbitrary coordinates.
 
@@ -13,7 +13,7 @@ import FinScSpaceTime
 
 ---
 
-## 1. Affine Metrics, Archimedes' Quadrea & Universal Polynomial Identities
+## 1. Affine Metrics, Rational Quadrea & Universal Polynomial Identities
 
 Given three quadrances $(Q_1, Q_2, Q_3)$ between three vertices, **Archimedes' quadrea** is the pure integer polynomial:
 
@@ -70,7 +70,7 @@ prfSpecialRelativityViaRationalTrig = Refl
 
 ---
 
-## 3. Intrinsic Rational Regge Curvature (General Relativity) & Blind Dynamics
+## 3. Intrinsic Rational Simplicial Curvature (General Relativity) & Blind Dynamics
 
 In simplicial General Relativity (Regge calculus), curvature is intrinsic to edge quadrances rather than a global flat coordinate chart:
 - `spreadFromQuadrances` extracts triangle spreads directly from local tick/optical quadrances `(Q1, Q2, Q3)` induced by causal `loadBox` interaction load and `StreamSkip` time dilation in `FinScSpaceTime.Dynamics`.
@@ -111,7 +111,7 @@ prfStarCurvatureRegimes = Refl
 
 ---
 
-## 4. Chromogeometry, Metric Frames, Wigner–Thomas Precession & $\mathbb{D}\otimes\mathbb{D}$ Quaternions
+## 4. Chromogeometry, Metric Frames, Frame-Rotation Precession & $\mathbb{D}\otimes\mathbb{D}$ Quaternions
 
 The compiled suite below verifies all static Layer 2 Chromogeometry, Blue/Red `rotorMatrixOn` & `rotatePlanarVector` composition laws (including `(1+3)D` `Fin 4` Minkowski boosts), 5-way `CausalLorentzType` classification on coordinate-free `(RecBox BoxInt)` keys (`classifyPlaneOn`), general $\mathbb{Z}_2$ bipartite `filterNestedBox` grading + `partitionDiagOffNested` 2-key collapse, and `RecBox` Caret algebra (while `2 x 2` Dihedron spinors & Dirac Clifford realizations are verified in Layer 4 `FinSc-Physics-Wiki`):
 
