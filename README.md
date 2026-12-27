@@ -6,6 +6,8 @@ title: FinSc-SpaceTime-Wiki README
 
 **Literate Idris 2 specifications and `QTT 0` proofs for [`FinSc-SpaceTime`](../FinSc-SpaceTime).**
 
+> **Overview Essay:** [Arc I.3 — Geometry Generates Its Own Time](https://justinkelly-ie.github.io/2026/12/20/geometry-generates-its-own-time-rational-spacetime-and-goh-fuel.html) · [Wiki & Proof Index](https://justinkelly-ie.github.io/wiki/)
+
 ## Pages
 
 - [`SpaceSterlingSpec.md`](Library/Wiki/SpaceSterlingSpec.md) — Overview of `FinSc-SpaceTime` and full Sterling Definition Audit (Recognition + Equality across every `data`/`record` type).
