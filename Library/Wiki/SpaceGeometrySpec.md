@@ -38,7 +38,7 @@ Because `prfSpreadAndCrossLawUniversal` proves $4 \det(\text{Gram}_i) = A(Q_1, Q
    $$c_{\text{Red}} = \frac{1}{1 - \beta^2} = \gamma^2, \qquad s_{\text{Red}} = -\frac{\beta^2}{1 - \beta^2} = -\gamma^2\beta^2.$$
    For the canonical $(3, 4, 5)$ boost ($\beta = 3/5$), `crossBetween redMetric` yields `25 : 16` ($\gamma^2 = (5/4)^2$) and `spreadBetween redMetric` yields `-9 : 16`, with $25/16 + (-9/16) = 1$ and no square roots anywhere.
 2. **Minkowski Twin Paradox (`A_Red < 0`):** Consider an outbound-and-return worldline triangle `(0, 0) -> (5, 3) -> (10, 0)` under `redMetric`. Both legs have quadrance $Q_1 = Q_2 = 5^2 - 3^2 = 16$ ($\tau_{\text{out}} + \tau_{\text{back}} = 8$), while the inertial stay-at-home leg has $Q_3 = 10^2 = 100$ ($\tau_{\text{stay}} = 10 > 8$). Because the triangle is non-collinear in Minkowski signature, `triangleQuadrea redMetric` flips sign to `-3600 < 0`—expressing the reversed twin proper-time inequality purely polynomially—while the Red Spread Law still holds on all three vertices.
-3. **Einstein Velocity Addition = Red Triple Spread Law:** Collinear velocities satisfy `prfTripleSpreadBlueAndRedUniversal`: composing $\beta_1 = 3/5$ and $\beta_2 = 3/5$ gives $\beta_{12} = (3/5 + 3/5)/(1 + 9/25) = 15/17$, whose Red spread $-225/64$ closes `isTripleSpreadClosed` (`(-9/16, -9/16, -225/64)`) to `0` without $\tanh$ or rapidity logarithms. Meanwhile non-collinear `rotorMatrixOn` / `rotatePlanarVector` boosts exhibit non-commutativity, `classifyPlaneOn` classifies arbitrary 2-key `Ord k` planar operators (e.g., `(RecBox BoxInt)` / `BoxNat`-style keys), `prfGeneralZ2AndCaretLaw` proves general $\mathbb{Z}_2$ bipartite grading via `filterNestedBox` (and its 2-key collapse to `partitionDiagOffNested`), `scaleChildrenRecBox (-1)` swaps exponent signs, and `caretNestedRecBox` separates light-cone null vs. interior sectors. (The concrete `2 x 2` spinor/Dihedron and `D (x) D` quaternion realizations live in Layer 4 `FinScPhysics.GaugeSpin`, explained alongside the general case in `FinSc-Physics-Wiki` [`DihedronGeneralAlgebraSpec.md`](../../../FinSc-Physics-Wiki/Library/Wiki/DihedronGeneralAlgebraSpec.md).)
+3. **Einstein Velocity Addition = Red Triple Spread Law:** Collinear velocities satisfy `prfTripleSpreadBlueAndRedUniversal`: composing $\beta_1 = 3/5$ and $\beta_2 = 3/5$ gives $\beta_{12} = (3/5 + 3/5)/(1 + 9/25) = 15/17$, whose Red spread $-225/64$ closes `isTripleSpreadClosed` (`(-9/16, -9/16, -225/64)`) to `0` without $\tanh$ or rapidity logarithms. Meanwhile non-collinear `rotorMatrixOn` / `rotatePlanarVector` boosts exhibit non-commutativity, `classifyPlaneOn` classifies arbitrary 2-key `Ord k` planar operators (e.g., `(RecBox BoxInt)` / `BoxNat`-style keys), `prfGeneralZ2AndCaretLaw` proves general $\mathbb{Z}_2$ bipartite grading via `filterNestedBox` (and its 2-key collapse to `partitionDiagOffNested`), `scaleChildrenRecBox (-1)` swaps exponent signs, and `caretNestedRecBox` separates light-cone null vs. interior sectors. (The concrete `2 x 2` planar block and `D (x) D` quaternion realizations live in `FinScPhysics.GaugeSpin`, explained alongside the general case in `FinSc-Physics-Wiki` [`PlanarAndSpinAlgebraSpec.md`](../../../FinSc-Physics-Wiki/Library/Wiki/PlanarAndSpinAlgebraSpec.md).)
 
 ```idris
 public export
@@ -77,7 +77,7 @@ In simplicial General Relativity (Regge calculus), curvature is intrinsic to edg
 - **Why Triple-Spread closure alone is insufficient for vertex curvature:** Both a curved regular tetrahedron corner (three equilateral triangles of $Q = 1$, $3 \times 60^\circ = 180^\circ$) and a flat Euclidean plane (three isosceles $1\text{-}1\text{-}3$ triangles, $3 \times 120^\circ = 360^\circ$) have apex spread `3 : 4` and satisfy `isTripleSpreadClosed (3:4) (3:4) (3:4) == True`!
 - Forming the $3\times 3$ intrinsic scaled vertex Gram matrix `gramFromEdgeQuadrances` and evaluating its exact determinant `det` separates the curvature regimes polynomially (`+4 > 0` for a positively curved tetrahedron tip, `0` for flat Euclidean space, `-32 < 0` for a negatively curved hyperbolic saddle) with zero $\arccos$ or square roots.
 
-At the architectural boundary, `FinScSpaceTime.Dynamics` imports only `Geometry.Affine` (never `Geometry.Projective` or `Geometry.GohSpread`), ensuring blind local evolution depends strictly on translation-covariant site/edge nested `Box` differences while `FinSc-Lens` applies `Geometry.Projective` frames and spread readouts externally.
+At the architectural boundary, `FinScSpaceTime.Dynamics` imports only `Geometry.Affine` (never `Geometry.Projective`), ensuring blind local evolution depends strictly on translation-covariant site/edge nested `Box` differences while `FinSc-Lens` applies `Geometry.Projective` frames and spread readouts externally.
 
 ```idris
 public export
@@ -207,13 +207,13 @@ checkSpaceGeometrySuite =
 
 public export
 0 prfGohSpreadPolyAlgebra :
-  (let z2   = FinScSpaceTime.Geometry.GohSpread.spreadZ 2
-       z4   = FinScSpaceTime.Geometry.GohSpread.spreadZ 4
+  (let z2   = FinScBox.PolyNumber.spreadZ 2
+       z4   = FinScBox.PolyNumber.spreadZ 4
        psi4 = FinScBox.PolyNumber.divExactPoly z4 z2
        px   = FinScBox.PolyNumber.polyX
        px2  = FinScBox.RecBox.wrapRecBox (FinScBox.RecBox.scalarKeyRecBox 2)
    in (psi4 == (px - 2) * (px - 2)) &&
-      (FinScSpaceTime.Geometry.GohSpread.gohPsiFactor 2 == 4 - px) &&
+      (FinScBox.PolyNumber.gohPsiFactor 2 == 4 - px) &&
       (z2 * psi4 == z4) &&
       (FinScBox.PolyNumber.evalPolyAt z2 z2 == z4) &&
       (FinScBox.RecBox.caretRecBox z2 px2 == 4 * px2 - px2 * px2)) = True
