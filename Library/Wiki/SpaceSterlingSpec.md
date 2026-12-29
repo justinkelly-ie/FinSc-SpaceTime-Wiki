@@ -1,8 +1,8 @@
 # Sterling Definitions in `FinSc-SpaceTime`
 
 `FinSc-SpaceTime` is the **Layer 2** `Time.{Horizon, Stream}`, observer-free geometry, and blind evolution library built directly over `FinSc-Box`. Its modules divide cleanly into four roles:
-- `FinScSpaceTime.Time.Horizon` — intrinsic `GohBound`/`selfBoundOfRecBox`, `Time` horizons, `frozenHorizonTime`, `zoomTime`/`zoomSpace`, `applyZoom`/`invertZoom`, and zero-sum `packZoomSpec`/`unpackZoomSpec`.
-- `FinScSpaceTime.Time.Stream` — `StreamStep`, `Stream`, generic `streamNatBox`, Bresenham `paceStreamStep`/`paceStreamSteps`, labeled `SolidifiedStream` (`StreamStats = Box BoxInt (Fin 6)`), and `freezeStateStreamWith`/`freezeStreamWith`.
+- `FinScSpaceTime.Time.Horizon` — intrinsic `GohBound`/`selfBoundOfRecBox`, `Time` horizons, and `frozenHorizonTime`.
+- `FinScSpaceTime.Time.Stream` — `StreamStep`, `Stream`, generic `streamNatBox`, `streamGohDivisorFactors`/`freezeGohSpreadStream`, Bresenham `paceStreamStep`/`paceStreamSteps`, labeled `SolidifiedStream` (`StreamStats = Box BoxInt (Fin 6)`), and `freezeStateStreamWith`/`freezeStreamWith`.
 - `FinScSpaceTime.Geometry.Affine` — emergent spatial atoms (`axisAtom`), sparse coordinate stencils (`spaceUnitAxes`, `configUnitAxes`, `activeAxisAtomsOf`), dimension-polymorphic nested `Box` metric pairings (`blueMetric`, `redMetric`, `greenMetric`), `quadreaPoly` (historically Archimedes' quadrea), intrinsic $3\times 3$ vertex Gram determinants (`FinScBox.NestedBox.det`), and universal polynomial-ring `QTT 0` theorems over `Box BoxInt (Space n)`.
 - `FinScSpaceTime.Geometry.Projective` — division-free projective `Proportion`s, metric-polymorphic spreads and crosses (`spreadBetween`, `crossBetween`, `spreadFromQuadrances`), universal `QTT 0` proofs of the Spread Law, Cross Law, and Blue+Red Triple Spread Laws, coordinate-free `reflectionMatrixOn`/`reflectVector` and `rotorMatrixOn`/`rotatePlanarVector` unifying $SO(n;\mathbb{Q})$ and $(1+3)D$ $SO(1,3;\mathbb{Q})$, `CausalLorentzType` / `classifyPlaneOn`, general $\mathbb{Z}_2$ bipartite `filterNestedBox` + `partitionDiagOffNested` collapse, and `RecBox` Caret laws.
 - `FinScSpaceTime.Dynamics.{Evolution, Universe}` — frame-blind parameter-free 4-channel local quadratic exchange (`EvolutionState`, `Universe = ClosedBox Configuration`). Crucially, `Dynamics` imports only `FinSc-Box`, `Time.{Horizon, Stream}`, and `Geometry.Affine` and **never** imports `Geometry.Projective`.
@@ -32,8 +32,7 @@ Following *Rebuilding Pure Mathematics*, each named `data` or `record` type in `
 | `Proportion`               | `Geometry.Projective` — `record Proportion (propNum, propDen : BoxInt)`                    | **Yes**                | **Recognition:** `isValidProportion` excludes `[0 : 0]` (`isAffineRatio` additionally excludes `den == 0`). **Equality:** cross-multiplication `p1.propNum * p2.propDen == p2.propNum * p1.propDen` restricted to valid proportions, preserving transitivity. |
 | `CausalLorentzType`        | `Geometry.Projective` — 5-way causal regime enum (`classifyPlaneOn`)                       | **Yes**                | Finite 5-constructor inductive type classifying any 2-key planar operator via `tr^2` vs. `4 * det`; structural `Eq CausalLorentzType`.                                                                                                                        |
 | `EvolutionState`           | `Dynamics.Evolution` — `Box (Box (Box BoxInt Configuration) Configuration) (Fin 4)`        | **Yes**                | **Recognition:** `isCanonicalEvolutionState` checks `isCanonicalNestedBox` and symmetry/antisymmetry across all 4 channels (`0 = polarityBox`, `1 = loadBox`, `2 = throttleBox`, `3 = matterBox`). **Equality:** derived from `Box` (`Eq EvolutionState`).    |
-| `ClosedBox s` / `Universe` | `Dynamics.Universe` — linear `App1` universe handle (`Universe = ClosedBox Configuration`) | **No (Linear Handle)** | Opaque QTT `1` runtime handle enforcing closed causal evolution; `closeClosed0D` extracts the Sterling inner state.                                                                                                                                           |
-| `PureObservation uIn out`  | `Dynamics.Universe` — linear `1 uOut` witness with `0 same`                                | **No (Linear Handle)** | QTT `1` linear non-interference wrapper certifying read-only inspection (`uOut = uIn`); equality applies to its extracted value `val : out`.                                                                                                                  |
+| `ClosedBox s` / `Universe` | `Dynamics.Universe` — linear `App1` universe handle (`Universe = ClosedBox Configuration`) | **No (Linear Handle)** | Opaque QTT `1` runtime handle enforcing closed causal evolution; `closeClosed0D` extracts the Sterling inner state (`observeClosedPure` emits Layer 1 `PureObservation`). |
 
 ## Compile-Time `QTT 0` Sterling Verification
 
@@ -65,7 +64,7 @@ public export
       not (s1 == s2) &&
       isPolyNumber (spreadZ 3) &&
       isPolyNumber (gohPsiFactor 2) &&
-      (unpackZoomSpec (packZoomSpec (blackShift 1) (redShift 1) (spreadZ 2)) ==
-         Just (blackShift 1, redShift 1, spreadZ 2))) = True
+      inSpaceBox [0, 0] [2, 2] (mkRecBoxCoord [1, 1]) &&
+      (siteEuclideanQuadrance (mkRecBoxCoord [0, 0]) (mkRecBoxCoord [3, 4]) == 25)) = True
 prfSpaceSterlingSuite = Refl
 ```
