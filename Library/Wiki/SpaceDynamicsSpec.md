@@ -73,16 +73,16 @@ checkSpaceDynamicsSuite =
       epVac  = freezeUniverseEpoch0D emptyRecBox
       ep100  = freezeUniverseEpoch0D r0
       ep1000 = freezeUniverseEpoch0D (vacuumSplitRoot0D 1000)
-      epOk   = (epVac.freezeReason == NaturalCompletion) &&
+      epOk   = (freezeReason epVac == NaturalCompletion) &&
                (ssStepsUsed epVac == 0) &&
-               (ep100.freezeReason == YieldExhausted) &&
+               (freezeReason ep100 == YieldExhausted) &&
                (ssYieldsUsed ep100 == ssYieldsUsed ep1000) &&
                (ssSkipsUsed ep100 > 0) &&
-               (dimOf ep100.residueState == 3) &&
-               (matterResidueQuadrance ep100.residueState > 0) &&
-               (boxNonZeroCount (matterResidueByAxis ep100.residueState) == 3) &&
-               (totalMassRecBox ep100.residueState == 0) &&
-               verifyRootBalancedDipoles ep100.residueState
+               (dimOf (residueState ep100) == 3) &&
+               (matterResidueQuadrance (residueState ep100) > 0) &&
+               (boxNonZeroCount (matterResidueByAxis (residueState ep100)) == 3) &&
+               (totalMassRecBox (residueState ep100) == 0) &&
+               verifyRootBalancedDipoles (residueState ep100)
   in isCanonicalEvolutionState dp &&
      isCanonicalEvolutionState st1 &&
      (y1 > 0) && (s1 == 0) &&

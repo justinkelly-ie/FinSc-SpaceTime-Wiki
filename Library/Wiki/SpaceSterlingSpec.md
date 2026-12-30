@@ -27,7 +27,7 @@ Following *Rebuilding Pure Mathematics*, each named `data` or `record` type in `
 | `StreamStep a`             | `Time.Stream` — `StreamDone \| StreamSkip \| StreamYield a`                                | **Yes**                | Sterling whenever `a` has `Eq` (`Eq a => Eq (StreamStep a)`).                                                                                                                                                                                                 |
 | `StreamFreezeReason`       | `Time.Stream` — 3-way freeze outcome                                                       | **Yes**                | Finite 3-constructor enumeration; `Eq StreamFreezeReason`.                                                                                                                                                                                                    |
 | `StreamStats`              | `Time.Stream` — `Box BoxInt (Fin 6)`                                                       | **Yes**                | Canonical `Fin 6`-indexed `Box` summarizing freeze tick, yields, steps, skips, and remaining budgets; `Eq`, `Ord`, `Show`.                                                                                                                                    |
-| `SolidifiedStream a`       | `Time.Stream` — 3-field static freeze residue `(residueState, freezeReason, streamStats)`  | **Yes**                | Sterling whenever `a` has `Eq`: all 3 fields checked in `Eq` (`StreamStats` includes `RemYield` & `RemSteps`).                                                                                                                                                |
+| `SolidifiedStream a`       | `Time.Stream` — `(a, StreamFreezeReason, StreamStats)` 3-tuple alias                       | **Yes**                | Sterling whenever `a` has `Eq`: inherits structural tuple `Eq`, `Ord`, and `Show` (`StreamStats` includes `RemYield` & `RemSteps`).                                                                                                                           |
 | `Stream t a`               | `Time.Stream` — `(startTick : Nat, stepAt : Nat -> StreamStep a)`                          | **No (Procedure)**     | Wraps an unbounded generating procedure `Nat -> StreamStep a`; extensional equality over all `Nat` is not finitely decidable until frozen into a `SolidifiedStream`.                                                                                          |
 | `Proportion`               | `Geometry.Projective` — `record Proportion (propNum, propDen : BoxInt)`                    | **Yes**                | **Recognition:** `isValidProportion` excludes `[0 : 0]` (`isAffineRatio` additionally excludes `den == 0`). **Equality:** cross-multiplication `p1.propNum * p2.propDen == p2.propNum * p1.propDen` restricted to valid proportions, preserving transitivity. |
 | `CausalLorentzType`        | `Geometry.Projective` — 5-way causal regime enum (`classifyPlaneOn`)                       | **Yes**                | Finite 5-constructor inductive type classifying any 2-key planar operator via `tr^2` vs. `4 * det`; structural `Eq CausalLorentzType`.                                                                                                                        |
@@ -44,8 +44,10 @@ public export
        pTwo4 = MkProportion 2 4
        st    = seedBoundDipole [0, 0] [0, 1] 10
        stM   = mkEvolutionState (polarityBox st) BoxLeaf BoxLeaf
-       s1    = MkSolidifiedStream (MkBoxInt 1) NaturalCompletion (mkStreamStats 1 0 1 0 1 4)
-       s2    = MkSolidifiedStream (MkBoxInt 1) NaturalCompletion (mkStreamStats 1 0 1 0 1 5)
+       s1    : SolidifiedStream BoxInt
+       s1    = (MkBoxInt 1, NaturalCompletion, mkStreamStats 1 0 1 0 1 4)
+       s2    : SolidifiedStream BoxInt
+       s2    = (MkBoxInt 1, NaturalCompletion, mkStreamStats 1 0 1 0 1 5)
    in not (isValidProportion pZero) &&
       isValidProportion pHalf &&
       isAffineRatio pHalf &&

@@ -204,7 +204,7 @@ public export
 checkSpaceGeometrySuite : Bool
 checkSpaceGeometrySuite =
   checkChromoSuite && checkBlueRotorSuite && checkRedRotorSuite && checkPlanarCaretSuite &&
-  ((freezeGohSpreadStream 6).residueState == spreadZ 6)
+  (residueState (freezeGohSpreadStream 6) == spreadZ 6)
 
 public export
 0 prfGohSpreadPolyAlgebra :
