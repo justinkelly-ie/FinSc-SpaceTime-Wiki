@@ -197,7 +197,7 @@ checkPlanarCaretSuite =
      (fst nullSplit /= emptyRecBox) &&
      (snd nullSplit /= emptyRecBox) &&
      (fst intSplit == emptyRecBox) &&
-     (scaleExponentsRecBox 2 (spreadZ 2) == caretRecBox (spreadZ 2) (wrapRecBox (scalarKeyRecBox 2))) &&
+     (mapBox (2 *) (spreadZ 2) == evalPolyAt (spreadZ 2) (polyX * polyX)) &&
      checkGeneralZ2AndCaretLaw
 
 public export
@@ -212,11 +212,10 @@ public export
        z4   = FinScBox.PolyNumber.spreadZ 4
        psi4 = FinScBox.PolyNumber.divExactPoly z4 z2
        px   = FinScBox.PolyNumber.polyX
-       px2  = FinScBox.RecBox.wrapRecBox (FinScBox.RecBox.scalarKeyRecBox 2)
    in (psi4 == (px - 2) * (px - 2)) &&
       (FinScBox.PolyNumber.gohPsiFactor 2 == 4 - px) &&
       (z2 * psi4 == z4) &&
       (FinScBox.PolyNumber.evalPolyAt z2 z2 == z4) &&
-      (FinScBox.RecBox.caretRecBox z2 px2 == 4 * px2 - px2 * px2)) = True
+      (FinScBox.Box.mapBox (2 *) z2 == 4 * px * px - px * px * px * px)) = True
 prfGohSpreadPolyAlgebra = Refl
 ```

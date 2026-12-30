@@ -35,7 +35,7 @@ In `Universe`, an entire `EvolutionState` is folded directly into a single zero-
 4. **Proper-Time Pacing Balance**: `wrapRecBox { thrM : -1 }` (`mkSignedWrapKey (-1)`) paired with `mkSignedWrapKey (-1) (-thrM)`
 5. **Bound-Matter Residue**: `{ wrapRecBox pos : +1, { internal : -2 } : +2 }` (`mkMatterKey`)
 
-All evolution runs inside one linear `QTT 1` `Universe = ClosedBox Configuration` `App1` handle whose only inspection path is `observeClosedPure` / `observeClosedLens` returning `PureObservation u out` (`0 same : uOut = uIn`).
+All evolution runs directly on `EvolutionState` inside one linear `QTT 1` `Universe = ClosedBox EvolutionState` `App1` handle whose only inspection path is `observeClosedPure` / `observeClosedLens` returning `PureObservation u out` (`0 same : uOut = uIn`), while `RootCodec` (`packStateToRoot`) embeds any `EvolutionState` tag-free into a single zero-sum `Configuration` root.
 
 ---
 
@@ -45,44 +45,47 @@ All evolution runs inside one linear `QTT 1` `Universe = ClosedBox Configuration
 public export
 checkSpaceDynamicsSuite : Bool
 checkSpaceDynamicsSuite =
-  let dp   = seedBoundDipole [0, 0] [0, 1] 1
+  let dp    = seedBoundDipole [0, 0] [0, 1] 1
       (st1, (y1, s1)) = stepDynamics 2 dp
-      dpQ1 = vacuumSplitRoot0D 1
-      rQ5  = stepUniverseStepsRoot 0 5 dpQ1
-      qOk  = (totalMassRecBox rQ5 == 0) &&
-             (boxNonZeroCount (rootEmergentAxes rQ5) == 1) &&
-             (matterResidueQuadrance rQ5 == 0)
-      r0    = vacuumSplitRoot0D 100
-      r1    = stepUniverseStepsRoot 0 1 r0
-      r2    = stepUniverseStepsRoot 0 1 r1
-      r3    = stepUniverseStepsRoot 0 1 r2
-      r4    = stepUniverseStepsRoot 0 1 r3
-      r5    = stepUniverseStepsRoot 0 1 r4
-      dimOf = boxNonZeroCount . rootEmergentAxes
-      emOk  = (dimOf r0 == 1) && (dimOf r1 == 1) && (dimOf r2 == 2) &&
-              (dimOf r3 == 3) && (dimOf r4 == 3) && (dimOf r5 == 3) &&
-              (matterResidueQuadrance r3 == 0) &&
-              (matterResidueQuadrance r4 > 0) &&
-              (matterResidueQuadrance r5 > 0) &&
-              (boxNonZeroCount (matterResidueByAxis r5) == 3) &&
+      step0 = fst . stepDynamics 0
+      dpQ1  = vacuumSplitState0D 1
+      stQ5  = iterateN 5 step0 dpQ1
+      qOk   = (totalMassRecBox (packStateToRoot stQ5) == 0) &&
+              (boxNonZeroCount (stateEmergentAxes stQ5) == 1) &&
+              (stateMatterQuadrance stQ5 == 0)
+      s0    = vacuumSplitState0D 100
+      s1t   = step0 s0
+      s2t   = step0 s1t
+      s3t   = step0 s2t
+      s4t   = step0 s3t
+      s5t   = step0 s4t
+      r5    = packStateToRoot s5t
+      dimOf = boxNonZeroCount . stateEmergentAxes
+      emOk  = (dimOf s0 == 1) && (dimOf s1t == 1) && (dimOf s2t == 2) &&
+              (dimOf s3t == 3) && (dimOf s4t == 3) && (dimOf s5t == 3) &&
+              (stateMatterQuadrance s3t == 0) &&
+              (stateMatterQuadrance s4t > 0) &&
+              (stateMatterQuadrance s5t > 0) &&
+              (boxNonZeroCount (stateMatterByAxis s5t) == 3) &&
               (totalMassRecBox r5 == 0) &&
               verifyRootBalancedDipoles r5 &&
-              isCanonicalEvolutionState (rootEvolutionState r5) &&
-              (stateNetSum (rootEvolutionState r5) == 0) &&
-              (universeTotalQuadrance r5 <= 40000)
-      epVac  = freezeUniverseEpoch0D emptyRecBox
-      ep100  = freezeUniverseEpoch0D r0
-      ep1000 = freezeUniverseEpoch0D (vacuumSplitRoot0D 1000)
+              isCanonicalEvolutionState s5t &&
+              (stateNetSum s5t == 0) &&
+              (stateTotalQuadrance s5t <= 40000)
+      epVac  = freezeStateEpoch0D BoxLeaf
+      ep100  = freezeStateEpoch0D s0
+      ep1000 = freezeStateEpoch0D (vacuumSplitState0D 1000)
+      rtEp   = packStateToRoot (residueState ep100)
       epOk   = (freezeReason epVac == NaturalCompletion) &&
                (ssStepsUsed epVac == 0) &&
                (freezeReason ep100 == YieldExhausted) &&
                (ssYieldsUsed ep100 == ssYieldsUsed ep1000) &&
                (ssSkipsUsed ep100 > 0) &&
                (dimOf (residueState ep100) == 3) &&
-               (matterResidueQuadrance (residueState ep100) > 0) &&
-               (boxNonZeroCount (matterResidueByAxis (residueState ep100)) == 3) &&
-               (totalMassRecBox (residueState ep100) == 0) &&
-               verifyRootBalancedDipoles (residueState ep100)
+               (stateMatterQuadrance (residueState ep100) > 0) &&
+               (boxNonZeroCount (stateMatterByAxis (residueState ep100)) == 3) &&
+               (totalMassRecBox rtEp == 0) &&
+               verifyRootBalancedDipoles rtEp
   in isCanonicalEvolutionState dp &&
      isCanonicalEvolutionState st1 &&
      (y1 > 0) && (s1 == 0) &&
